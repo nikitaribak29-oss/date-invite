@@ -1,1353 +1,1540 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <title>Запрошення на побачення 💚</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-    <style>
-        /* Базові токени м'ятного оформлення та безпечних відступів під iOS/Telegram WebView */
-        :root {
-            --bg-grad-start: #6ee79c;
-            --bg-grad-end: #4ade80;
-            --card-surface: rgba(167, 243, 196, 0.78);
-            --card-border: rgba(255, 255, 255, 0.55);
-            --option-surface: rgba(209, 250, 224, 0.78);
-            --option-border: rgba(255, 255, 255, 0.65);
-            --ink-primary: #14532d;
-            --ink-secondary: #166534;
-            --safe-top: env(safe-area-inset-top, 0px);
-            --safe-bottom: env(safe-area-inset-bottom, 0px);
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Маленький сюрприз</title>
+  <style>
+    :root {
+      --bg-green: #58df88;
+      --bg-green-dark: #43c874;
+      --card-bg: #88e8aa;
+      --card-inner: #a2f0be;
+      --card-border: rgba(255, 255, 255, 0.45);
+      --text-white: #ffffff;
+      --text-soft: rgba(255, 255, 255, 0.92);
+      --text-muted: rgba(255, 255, 255, 0.78);
+      --accent-pink: #ff6b9d;
+      --accent-red: #ff4757;
+      --shadow-card: 0 14px 34px rgba(24, 118, 58, 0.24);
+      --shadow-btn: 0 8px 20px rgba(25, 122, 61, 0.22);
+    }
 
-        * {
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-        html, body {
-            margin: 0;
-            padding: 0;
-            height: 100%;
-            min-height: 100%;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: linear-gradient(180deg, var(--bg-grad-start) 0%, var(--bg-grad-end) 100%);
-            color: #ffffff;
-            overflow-x: hidden;
-        }
+    html {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(180deg, #62e691 0%, var(--bg-green) 55%, var(--bg-green-dark) 100%);
+      color: var(--text-white);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-text-size-adjust: 100%;
+    }
 
-        /* Мінімальний розмір шрифту 16px для елементів вводу, щоб iOS WebView не робив авто-зум */
-        input, select, textarea, button {
-            font-size: 16px;
-        }
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: transparent;
+      color: var(--text-white);
+      overflow-x: hidden;
+    }
 
-        /* Звичайний вертикальний потік без fixed/100dvh, щоб уникнути багів у Telegram на iPhone */
-        .page-shell {
-            width: 100%;
-            min-height: 100%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding-top: calc(12px + var(--safe-top));
-            padding-bottom: calc(20px + var(--safe-bottom));
-            padding-left: 14px;
-            padding-right: 14px;
-        }
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 12px 14px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      z-index: 2;
+    }
 
-        .content-column {
-            width: 100%;
-            max-width: 430px;
-            display: flex;
-            flex-direction: column;
-        }
+    /* Верхній індикатор кроку */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
 
-        .invite-card {
-            width: 100%;
-            background: var(--card-surface);
-            border: 1.5px solid var(--card-border);
-            border-radius: 26px;
-            box-shadow:
-                0 14px 32px rgba(20, 83, 45, 0.14),
-                inset 0 1px 0 rgba(255, 255, 255, 0.7);
-        }
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.24);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
 
-        .option-tile {
-            background: var(--option-surface);
-            border: 1.5px solid var(--option-border);
-            color: #ffffff;
-            transition: transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
-        }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+    }
 
-        .option-tile:hover {
-            background: rgba(220, 252, 231, 0.92);
-            transform: translateY(-1px);
-        }
+    .back-btn:active {
+      transform: scale(0.96);
+    }
 
-        .option-tile.selected {
-            background: #ffffff;
-            color: var(--ink-primary);
-            border-color: #ffffff;
-            box-shadow: 0 8px 18px rgba(20, 83, 45, 0.14);
-        }
+    .back-btn[hidden] {
+      display: none;
+    }
 
-        /* Перемикання кроків у звичайному потоці документа */
-        .step-section {
-            display: none;
-            width: 100%;
-        }
+    /* Головна картка екрана */
+    .screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      background: var(--card-bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: 28px;
+      padding: 22px 16px 24px;
+      box-shadow: var(--shadow-card);
+      animation: fadeSlideIn 0.28s ease;
+    }
 
-        .step-section.active {
-            display: block;
-            animation: stepReveal 0.28s ease-out;
-        }
+    .screen.active {
+      display: flex;
+    }
 
-        @keyframes stepReveal {
-            from {
-                opacity: 0;
-                transform: translateY(8px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
 
-        /* Плаваючі та пульсуючі анімації персонажів і сердечок */
-        @keyframes gentleFloat {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-5px); }
-        }
+    .screen-title {
+      margin: 0 0 6px;
+      font-size: 27px;
+      line-height: 1.18;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(24, 118, 58, 0.22);
+    }
 
-        @keyframes heartBeat {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.16); }
-        }
+    .screen-subtitle {
+      margin: 0 0 4px;
+      font-size: 15px;
+      line-height: 1.38;
+      font-weight: 600;
+      color: var(--text-soft);
+    }
 
-        .anim-float {
-            animation: gentleFloat 3s ease-in-out infinite;
-        }
+    .screen-hint {
+      margin: 0 0 14px;
+      font-size: 13px;
+      line-height: 1.35;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
 
-        .anim-heart {
-            transform-box: fill-box;
-            transform-origin: center;
-            animation: heartBeat 1.3s ease-in-out infinite;
-        }
+    /* Екран 1: Запотіле скло для стирання */
+    .scratch-box {
+      position: relative;
+      width: 100%;
+      height: 290px;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #d8f8e3;
+      border: 2px solid rgba(255, 255, 255, 0.65);
+      box-shadow: inset 0 2px 12px rgba(24, 118, 58, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
 
-        /* Анімація на екрані 5: сірий котик масажує спинку білому котику */
-        @keyframes greyPawLeftRub {
-            0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
-            25% { transform: translate(-2.5px, -5px) rotate(-6deg); }
-            50% { transform: translate(1.5px, 2px) rotate(3deg); }
-            75% { transform: translate(-2px, -4px) rotate(-4deg); }
-        }
+    .scratch-underlay {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #1f6e3d;
+      pointer-events: none;
+    }
 
-        @keyframes greyPawRightRub {
-            0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
-            25% { transform: translate(2px, 2px) rotate(4deg); }
-            50% { transform: translate(-2px, -5px) rotate(-6deg); }
-            75% { transform: translate(1.5px, -2px) rotate(3deg); }
-        }
+    .scratch-envelope {
+      font-size: 46px;
+      line-height: 1;
+    }
 
-        @keyframes whiteBackPurrWave {
-            0%, 100% { transform: translateY(0px) scaleX(1) scaleY(1); }
-            25% { transform: translateY(1.5px) scaleX(1.02) scaleY(0.98); }
-            50% { transform: translateY(-1px) scaleX(0.99) scaleY(1.01); }
-            75% { transform: translateY(1.5px) scaleX(1.02) scaleY(0.98); }
-        }
+    .scratch-underlay-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #195d33;
+    }
 
-        @keyframes greyMasseurSway {
-            0%, 100% { transform: translateY(0px) rotate(0deg); }
-            50% { transform: translateY(-2.5px) rotate(1.5deg); }
-        }
+    .scratch-underlay-text {
+      font-size: 14px;
+      font-weight: 600;
+      color: #267a46;
+      max-width: 240px;
+    }
 
-        .grey-paw-left {
-            transform-box: fill-box;
-            transform-origin: top center;
-            animation: greyPawLeftRub 0.92s ease-in-out infinite;
-        }
+    #scratch-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+      z-index: 2;
+    }
 
-        .grey-paw-right {
-            transform-box: fill-box;
-            transform-origin: top center;
-            animation: greyPawRightRub 0.92s ease-in-out infinite;
-        }
+    #scratch-canvas:active {
+      cursor: grabbing;
+    }
 
-        .white-cat-back {
-            transform-box: fill-box;
-            transform-origin: bottom center;
-            animation: whiteBackPurrWave 0.92s ease-in-out infinite;
-        }
+    .progress-row {
+      width: 100%;
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
 
-        .grey-cat-body {
-            transform-box: fill-box;
-            transform-origin: bottom center;
-            animation: greyMasseurSway 1.85s ease-in-out infinite;
-        }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #ffffff;
+    }
 
-        /* Анімації карток 2x2 на екрані 5 */
-        @keyframes pizzaSway {
-            0%, 100% { transform: rotate(-3.5deg) translateY(0px); }
-            50% { transform: rotate(3.5deg) translateY(-2.5px); }
-        }
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.35);
+      overflow: hidden;
+    }
 
-        @keyframes cheeseMelt {
-            0%, 100% { transform: translateY(0px) scaleY(1); }
-            50% { transform: translateY(3px) scaleY(1.15); }
-        }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: #ffffff;
+      transition: width 0.12s ease-out;
+    }
 
-        @keyframes steamRise {
-            0% { opacity: 0; transform: translateY(3px); }
-            40% { opacity: 0.95; }
-            100% { opacity: 0; transform: translateY(-8px); }
-        }
+    .secondary-action-row {
+      width: 100%;
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+    }
 
-        .pizza-slice-anim {
-            transform-box: fill-box;
-            transform-origin: center bottom;
-            animation: pizzaSway 2.3s ease-in-out infinite;
-        }
+    .ghost-btn {
+      background: rgba(255, 255, 255, 0.28);
+      border: 1.5px solid rgba(255, 255, 255, 0.6);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 16px;
+      cursor: pointer;
+      font-family: inherit;
+    }
 
-        .cheese-drop-anim {
-            transform-box: fill-box;
-            transform-origin: top center;
-            animation: cheeseMelt 2.3s ease-in-out infinite;
-        }
+    .ghost-btn:active {
+      transform: scale(0.97);
+    }
 
-        .steam-line-1 {
-            animation: steamRise 2s ease-out infinite;
-        }
+    /* Кнопки та поля */
+    .primary-btn {
+      width: 100%;
+      border: none;
+      border-radius: 18px;
+      background: #ffffff;
+      color: #218848;
+      font-size: 17px;
+      font-weight: 800;
+      padding: 14px 20px;
+      cursor: pointer;
+      box-shadow: var(--shadow-btn);
+      transition: transform 0.16s ease, opacity 0.16s ease;
+      font-family: inherit;
+    }
 
-        .steam-line-2 {
-            animation: steamRise 2s ease-out 0.85s infinite;
-        }
+    .primary-btn:active {
+      transform: scale(0.97);
+    }
 
-        @keyframes clapperSnapTop {
-            0%, 60%, 100% { transform: rotate(0deg); }
-            72% { transform: rotate(-28deg); }
-            84% { transform: rotate(2deg); }
-        }
+    .primary-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      transform: none;
+    }
 
-        @keyframes clapperBodyBump {
-            0%, 60%, 100% { transform: translateY(0px); }
-            84% { transform: translateY(2.5px); }
-            92% { transform: translateY(-1px); }
-        }
+    /* Екран 2: Запрошення з кнопкою "Ні", що тікає */
+    .arena-box {
+      position: relative;
+      width: 100%;
+      min-height: 126px;
+      margin-top: 12px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px dashed rgba(255, 255, 255, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow: hidden;
+    }
 
-        @keyframes starTwinkle {
-            0%, 100% { opacity: 0.3; transform: scale(0.8); }
-            50% { opacity: 1; transform: scale(1.2); }
-        }
+    .choice-buttons-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
 
-        .clapper-top-anim {
-            transform-box: fill-box;
-            transform-origin: left bottom;
-            animation: clapperSnapTop 2.5s ease-in-out infinite;
-        }
+    .yes-btn {
+      border: none;
+      border-radius: 16px;
+      background: #ffffff;
+      color: #1f8646;
+      font-size: 18px;
+      font-weight: 800;
+      padding: 12px 24px;
+      cursor: pointer;
+      box-shadow: var(--shadow-btn);
+      transition: transform 0.2s ease;
+      font-family: inherit;
+      z-index: 2;
+    }
 
-        .clapper-body-anim {
-            transform-box: fill-box;
-            transform-origin: center;
-            animation: clapperBodyBump 2.5s ease-in-out infinite;
-        }
+    .no-btn {
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 11px 20px;
+      cursor: pointer;
+      transition: transform 0.16s ease;
+      font-family: inherit;
+      touch-action: manipulation;
+      z-index: 3;
+    }
 
-        .star-twinkle-anim {
-            transform-box: fill-box;
-            transform-origin: center;
-            animation: starTwinkle 1.6s ease-in-out infinite;
-        }
+    .no-btn.dodging {
+      position: absolute;
+    }
 
-        @keyframes dieHop {
-            0%, 100% { transform: translateY(2px) rotate(-2deg); }
-            50% { transform: translateY(-6px) rotate(3deg); }
-        }
+    .tease-note {
+      margin-top: 10px;
+      min-height: 20px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #ffffff;
+    }
 
-        @keyframes pipShine {
-            0%, 100% { opacity: 0.75; transform: scale(1); }
-            50% { opacity: 1; transform: scale(1.25); }
-        }
+    /* Екран 4: Вибір часу в неділю */
+    .time-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
 
-        .die-hop-anim {
-            transform-box: fill-box;
-            transform-origin: center;
-            animation: dieHop 2.15s ease-in-out infinite;
-        }
+    .time-option {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card-inner);
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      border-radius: 18px;
+      padding: 12px 14px;
+      color: #ffffff;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
 
-        .pip-shine-anim {
-            transform-box: fill-box;
-            transform-origin: center;
-            animation: pipShine 1.5s ease-in-out infinite;
-        }
+    .time-option:active {
+      transform: scale(0.98);
+    }
 
-        @keyframes cocktailRock {
-            0%, 100% { transform: rotate(-3deg); }
-            50% { transform: rotate(3deg); }
-        }
+    .time-option.selected {
+      background: #ffffff;
+      color: #1c7c40;
+      border-color: #ffffff;
+      box-shadow: 0 8px 18px rgba(24, 118, 58, 0.2);
+    }
 
-        @keyframes bubbleFloatUp {
-            0% { opacity: 0; transform: translateY(4px) scale(0.85); }
-            35% { opacity: 0.95; }
-            100% { opacity: 0; transform: translateY(-11px) scale(1.1); }
-        }
+    .time-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
 
-        .cocktail-rock-anim {
-            transform-box: fill-box;
-            transform-origin: bottom center;
-            animation: cocktailRock 2.4s ease-in-out infinite;
-        }
+    .time-cal-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
 
-        .bubble-1 { animation: bubbleFloatUp 1.8s ease-out infinite; }
-        .bubble-2 { animation: bubbleFloatUp 2.1s ease-out 0.6s infinite; }
-        .bubble-3 { animation: bubbleFloatUp 1.7s ease-out 1.15s infinite; }
+    .time-option.selected .time-cal-icon {
+      background: #dff8e8;
+    }
 
-        /* Кнопка «Ні», яка тікає в межах картки */
-        #btn-no {
-            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
+    .time-day {
+      font-size: 12.5px;
+      font-weight: 700;
+      opacity: 0.92;
+    }
 
-        /* Лише на полотні стирання блокуємо жести свайпу, щоб Telegram не перехоплював їх */
-        #scratch-canvas {
-            touch-action: none;
-            display: block;
-        }
-    </style>
+    .time-clock {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .radio-circle {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid currentColor;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .time-option.selected .radio-circle::after {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #1c7c40;
+    }
+
+    .confirm-time-wrap {
+      width: 100%;
+      margin-top: 14px;
+    }
+
+    /* Екран 5: Чим займемося? */
+    .activities-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .activity-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--card-inner);
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      border-radius: 20px;
+      padding: 14px 10px;
+      color: #ffffff;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .activity-card:hover .act-anim,
+    .activity-card:active .act-anim {
+      transform: scale(1.1);
+    }
+
+    .activity-card.selected {
+      background: #ffffff;
+      color: #1c7c40;
+      border-color: #ffffff;
+      box-shadow: 0 8px 18px rgba(24, 118, 58, 0.22);
+    }
+
+    .activity-label {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .custom-activity-row {
+      width: 100%;
+      margin-top: 12px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .custom-input {
+      flex: 1;
+      min-width: 0;
+      border: 2px solid rgba(255, 255, 255, 0.65);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 11px 14px;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .custom-input::placeholder {
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .custom-input:focus {
+      background: rgba(255, 255, 255, 0.95);
+      color: #195d33;
+      border-color: #ffffff;
+    }
+
+    .custom-input:focus::placeholder {
+      color: #5b9870;
+    }
+
+    .next-small-btn {
+      border: none;
+      border-radius: 16px;
+      background: #ffffff;
+      color: #1f8646;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 0 16px;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+
+    /* Екран 6: Фінальний таймер та підсумок */
+    .countdown-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .time-unit {
+      background: rgba(255, 255, 255, 0.26);
+      border: 1.5px solid rgba(255, 255, 255, 0.5);
+      border-radius: 16px;
+      padding: 10px 4px;
+    }
+
+    .time-unit-val {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.1;
+      color: #ffffff;
+    }
+
+    .time-unit-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-top: 3px;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .summary-card {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.24);
+      border: 1.5px solid rgba(255, 255, 255, 0.5);
+      border-radius: 18px;
+      padding: 12px 14px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .summary-line {
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .copy-status {
+      margin-top: 8px;
+      min-height: 18px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    /* Анімації персонажів та іконок */
+    .hero-svg {
+      width: 126px;
+      height: 112px;
+      margin-bottom: 6px;
+      overflow: visible;
+    }
+
+    .cat-flower-bob {
+      animation: catBob 2.4s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    @keyframes catBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .heart-pulse {
+      animation: heartBeat 1.3s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    @keyframes heartBeat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.16); }
+    }
+
+    /* Масаж спинки: білий котик тре спинку сірому котику */
+    .massage-paw-left {
+      animation: rubLeft 0.9s ease-in-out infinite;
+      transform-origin: 82px 66px;
+    }
+
+    .massage-paw-right {
+      animation: rubRight 0.9s ease-in-out infinite;
+      transform-origin: 96px 66px;
+    }
+
+    .massage-body-white {
+      animation: leanForward 0.9s ease-in-out infinite;
+      transform-origin: 88px 72px;
+    }
+
+    .massage-grey-relax {
+      animation: relaxSquish 0.9s ease-in-out infinite;
+      transform-origin: 54px 82px;
+    }
+
+    @keyframes rubLeft {
+      0%, 100% { transform: translate(0px, 0px); }
+      50% { transform: translate(-3px, 3px); }
+    }
+
+    @keyframes rubRight {
+      0%, 100% { transform: translate(0px, 0px); }
+      50% { transform: translate(3px, 2px); }
+    }
+
+    @keyframes leanForward {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(2px); }
+    }
+
+    @keyframes relaxSquish {
+      0%, 100% { transform: scaleY(1); }
+      50% { transform: scaleY(0.96); }
+    }
+
+    /* Анімовані іконки занять */
+    .act-anim {
+      width: 54px;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease;
+    }
+
+    .pizza-slice {
+      animation: pizzaRock 2.2s ease-in-out infinite;
+      transform-origin: 27px 46px;
+    }
+
+    .pizza-steam {
+      animation: steamRise 1.8s ease-out infinite;
+    }
+
+    @keyframes pizzaRock {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(3.5deg); }
+    }
+
+    @keyframes steamRise {
+      0% { opacity: 0.85; transform: translateY(2px); }
+      100% { opacity: 0; transform: translateY(-7px); }
+    }
+
+    .clapper-top {
+      animation: clapSnap 1.8s ease-in-out infinite;
+      transform-origin: 12px 24px;
+    }
+
+    @keyframes clapSnap {
+      0%, 70%, 100% { transform: rotate(0deg); }
+      85% { transform: rotate(-22deg); }
+    }
+
+    .dice-jump {
+      animation: diceHop 1.7s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    @keyframes diceHop {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-5px) rotate(6deg); }
+    }
+
+    .cocktail-sway {
+      animation: glassSway 2.3s ease-in-out infinite;
+      transform-origin: 27px 48px;
+    }
+
+    .cocktail-bubble {
+      animation: bubbleUp 1.6s ease-in infinite;
+    }
+
+    @keyframes glassSway {
+      0%, 100% { transform: rotate(-2.5deg); }
+      50% { transform: rotate(2.5deg); }
+    }
+
+    @keyframes bubbleUp {
+      0% { opacity: 0.9; transform: translateY(3px); }
+      100% { opacity: 0; transform: translateY(-8px); }
+    }
+
+    /* Полотно конфетті */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 20;
+    }
+  </style>
 </head>
 <body>
-    <div class="page-shell">
-        <div class="content-column">
-            <!-- Верхня панель із номером кроку та кнопкою «← Назад» на екранах > 1 -->
-            <header class="w-full flex items-center justify-between mb-3 min-h-[36px]">
-                <span id="step-badge" class="inline-flex items-center bg-white/30 text-white text-xs font-extrabold px-3.5 py-1.5 rounded-full border border-white/50">
-                    Крок 1 / 6
-                </span>
+  <canvas id="confetti-canvas"></canvas>
 
-                <button
-                    type="button"
-                    id="btn-back"
-                    class="hidden bg-white/30 hover:bg-white/40 active:scale-95 text-white text-sm font-bold px-3.5 py-1.5 rounded-full border border-white/50 transition"
-                >
-                    ← Назад
-                </button>
-            </header>
-
-            <!-- ЕКРАН 1: Запотіле скло -->
-            <section id="screen-1" class="step-section active">
-                <div class="invite-card p-5 sm:p-6 text-center">
-                    <h1 class="text-2xl sm:text-3xl font-black tracking-tight drop-shadow-sm mb-1">
-                        Що це? 🤭
-                    </h1>
-                    <p class="text-sm sm:text-base font-semibold text-white/95 mb-0.5">
-                        За цим склом — дещо особисте
-                    </p>
-                    <p class="text-xs sm:text-sm font-medium text-white/85 mb-4">
-                        Зітри димку пальцем або курсором
-                    </p>
-
-                    <!-- Контейнер полотна та прихованого сюрпризу -->
-                    <div id="scratch-wrapper" class="relative w-full h-[250px] sm:h-[280px] rounded-2xl overflow-hidden bg-[#dcfce7] border border-white/60">
-                        <div class="w-full h-full flex flex-col items-center justify-center p-5 text-[#14532d] select-none">
-                            <div class="w-12 h-12 rounded-2xl bg-white shadow flex items-center justify-center text-2xl mb-2.5 anim-float">
-                                💌
-                            </div>
-                            <p class="text-base sm:text-lg font-extrabold mb-1">
-                                Маленький сюрприз для тебе
-                            </p>
-                            <p class="text-xs sm:text-sm font-medium text-emerald-950/75 max-w-[240px]">
-                                Натисни «Відкрити запрошення», щоб подивитися
-                            </p>
-                        </div>
-
-                        <canvas id="scratch-canvas" class="w-full h-full"></canvas>
-                    </div>
-
-                    <!-- Показник прогресу стирання -->
-                    <div class="mt-3 flex items-center justify-between text-xs font-extrabold text-white/95 px-1">
-                        <span>Стерто: <span id="scratch-percent">0%</span></span>
-                        <span class="opacity-85">Проведи по склу</span>
-                    </div>
-                    <div class="w-full h-2 bg-white/30 rounded-full overflow-hidden mt-1.5 mb-4">
-                        <div id="scratch-progress-bar" class="h-full bg-white rounded-full transition-all duration-150" style="width: 0%;"></div>
-                    </div>
-
-                    <!-- Кнопки дій -->
-                    <div class="flex items-center justify-between gap-2.5">
-                        <button
-                            type="button"
-                            id="btn-open-invite"
-                            class="flex-1 bg-white text-[#14532d] hover:bg-emerald-50 active:scale-95 font-extrabold py-3 px-4 rounded-2xl shadow flex items-center justify-center gap-1.5 transition"
-                        >
-                            <span>Відкрити запрошення</span>
-                            <span>↗</span>
-                        </button>
-
-                        <button
-                            type="button"
-                            id="btn-refog"
-                            class="bg-white/30 hover:bg-white/40 active:scale-95 text-white font-bold py-3 px-3.5 rounded-2xl border border-white/50 transition shrink-0 text-sm"
-                        >
-                            Запотіти знову
-                        </button>
-                    </div>
-                </div>
-            </section>
-
-            <!-- ЕКРАН 2: Головне питання -->
-            <section id="screen-2" class="step-section">
-                <div class="invite-card p-5 sm:p-7 text-center">
-                    <!-- Анімований милий котик тримає квіточку -->
-                    <div class="flex justify-center mb-3">
-                        <svg class="w-28 h-28 sm:w-32 sm:h-32 anim-float" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <ellipse cx="76" cy="116" rx="34" ry="28" fill="#ffd9d9" stroke="#5a382e" stroke-width="3.5" />
-                            <path d="M48 64L42 34L70 48Z" fill="#ffd9d9" stroke="#5a382e" stroke-width="3.5" stroke-linejoin="round" />
-                            <path d="M51 58L47 41L64 50Z" fill="#ff9eb5" />
-                            <path d="M104 64L110 34L82 48Z" fill="#ffd9d9" stroke="#5a382e" stroke-width="3.5" stroke-linejoin="round" />
-                            <path d="M101 58L105 41L88 50Z" fill="#ff9eb5" />
-                            <ellipse cx="76" cy="74" rx="40" ry="33" fill="#ffd9d9" stroke="#5a382e" stroke-width="3.5" />
-                            <ellipse cx="52" cy="81" rx="7" ry="4.5" fill="#ff99ad" opacity="0.75" />
-                            <ellipse cx="100" cy="81" rx="7" ry="4.5" fill="#ff99ad" opacity="0.75" />
-                            <circle cx="61" cy="73" r="4.5" fill="#4a2c24" />
-                            <circle cx="59.5" cy="71.5" r="1.6" fill="#ffffff" />
-                            <circle cx="91" cy="73" r="4.5" fill="#4a2c24" />
-                            <circle cx="89.5" cy="71.5" r="1.6" fill="#ffffff" />
-                            <path d="M71 80C73 83 75 83 76 80.5C77 83 79 83 81 80" stroke="#4a2c24" stroke-width="2.8" stroke-linecap="round" />
-                            <path d="M98 106C112 102 122 94 126 84" stroke="#5a382e" stroke-width="3.5" stroke-linecap="round" />
-                            <circle cx="126" cy="84" r="7" fill="#ffd9d9" stroke="#5a382e" stroke-width="3" />
-                            <g transform="translate(131, 72)">
-                                <circle cx="0" cy="-6" r="5" fill="#ff7b54" />
-                                <circle cx="6" cy="-1" r="5" fill="#ff7b54" />
-                                <circle cx="4" cy="6" r="5" fill="#ff7b54" />
-                                <circle cx="-4" cy="6" r="5" fill="#ff7b54" />
-                                <circle cx="-6" cy="-1" r="5" fill="#ff7b54" />
-                                <circle cx="0" cy="0" r="4" fill="#ffe66d" />
-                            </g>
-                        </svg>
-                    </div>
-
-                    <h2 class="text-2xl sm:text-3xl font-extrabold leading-tight drop-shadow-sm mb-2">
-                        Підеш зі мною на побачення? 💌
-                    </h2>
-                    <p id="evade-message" class="text-xs sm:text-sm font-semibold text-white/95 min-h-[20px] mb-5">
-                        Обіцяю, буде затишно, тепло й весело ✨
-                    </p>
-
-                    <div id="choice-arena" class="min-h-[124px] bg-white/15 rounded-2xl p-3 flex flex-wrap items-center justify-center gap-3">
-                        <button
-                            type="button"
-                            id="btn-yes"
-                            class="bg-white text-[#14532d] hover:bg-emerald-50 active:scale-95 font-extrabold px-7 py-3 rounded-2xl shadow-md transition-transform duration-200"
-                        >
-                            Так! 😍
-                        </button>
-
-                        <button
-                            type="button"
-                            id="btn-no"
-                            class="bg-white/90 text-[#14532d] font-bold px-5 py-2.5 rounded-2xl shadow select-none"
-                        >
-                            Ні 😢
-                        </button>
-                    </div>
-                </div>
-            </section>
-
-            <!-- ЕКРАН 3: Підтвердження -->
-            <section id="screen-3" class="step-section">
-                <div class="invite-card p-5 sm:p-7 text-center">
-                    <!-- Анімований милий котик обіймає пульсуюче сердечко -->
-                    <div class="flex justify-center mb-3">
-                        <svg class="w-28 h-28 sm:w-32 sm:h-32 anim-float" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M46 62L40 32L68 46Z" fill="#ffd9e2" stroke="#5a382e" stroke-width="3.5" stroke-linejoin="round" />
-                            <path d="M114 62L120 32L92 46Z" fill="#ffd9e2" stroke="#5a382e" stroke-width="3.5" stroke-linejoin="round" />
-                            <ellipse cx="80" cy="68" rx="38" ry="31" fill="#ffd9e2" stroke="#5a382e" stroke-width="3.5" />
-                            <ellipse cx="56" cy="74" rx="6.5" ry="4" fill="#ff8fa8" opacity="0.8" />
-                            <ellipse cx="104" cy="74" rx="6.5" ry="4" fill="#ff8fa8" opacity="0.8" />
-                            <path d="M58 67C61 63 66 63 69 67" stroke="#4a2c24" stroke-width="3" stroke-linecap="round" />
-                            <path d="M91 67C94 63 99 63 102 67" stroke="#4a2c24" stroke-width="3" stroke-linecap="round" />
-                            <path d="M75 74C77 77 83 77 85 74" stroke="#4a2c24" stroke-width="2.8" stroke-linecap="round" />
-                            <ellipse cx="80" cy="114" rx="31" ry="24" fill="#ffffff" stroke="#5a382e" stroke-width="3.5" />
-                            <g class="anim-heart">
-                                <path d="M80 126C80 126 54 110 54 93C54 85 60 80 67 80C72 80 77 83 80 88C83 83 88 80 93 80C100 80 106 85 106 93C106 110 80 126 80 126Z" fill="#ff4d6d" stroke="#5a382e" stroke-width="3" stroke-linejoin="round" />
-                            </g>
-                            <ellipse cx="62" cy="103" rx="9" ry="6" transform="rotate(-18 62 103)" fill="#ffd9e2" stroke="#5a382e" stroke-width="3" />
-                            <ellipse cx="98" cy="103" rx="9" ry="6" transform="rotate(18 98 103)" fill="#ffd9e2" stroke="#5a382e" stroke-width="3" />
-                        </svg>
-                    </div>
-
-                    <h2 class="text-xl sm:text-2xl font-extrabold leading-snug drop-shadow-sm mb-2">
-                        Ти справді сказала «так»? 😍
-                    </h2>
-                    <p class="text-sm font-medium text-white/95 mb-6">
-                        Я аж запереживав трохи ☺️
-                    </p>
-
-                    <button
-                        type="button"
-                        id="btn-to-time"
-                        class="w-full bg-white text-[#14532d] hover:bg-emerald-50 active:scale-95 font-extrabold py-3.5 px-6 rounded-2xl shadow-md transition"
-                    >
-                        Далі →
-                    </button>
-                </div>
-            </section>
-
-            <!-- ЕКРАН 4: Вибір недільного часу (тільки 3 недільні слоти + свій час) -->
-            <section id="screen-4" class="step-section">
-                <div class="invite-card p-5 sm:p-6 text-center">
-                    <!-- Милий персонаж у жовтій шапочці -->
-                    <div class="flex justify-center mb-2">
-                        <svg class="w-20 h-20 sm:w-24 sm:h-24 anim-float" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <ellipse cx="70" cy="106" rx="26" ry="20" fill="#ffd9d9" stroke="#5a382e" stroke-width="3.2" />
-                            <ellipse cx="70" cy="72" rx="32" ry="26" fill="#ffd9d9" stroke="#5a382e" stroke-width="3.2" />
-                            <circle cx="58" cy="74" r="3.8" fill="#4a2c24" />
-                            <circle cx="82" cy="74" r="3.8" fill="#4a2c24" />
-                            <ellipse cx="50" cy="80" rx="5.5" ry="3.5" fill="#ff99ad" opacity="0.75" />
-                            <ellipse cx="90" cy="80" rx="5.5" ry="3.5" fill="#ff99ad" opacity="0.75" />
-                            <path d="M65 80C67 83 69 83 70 81C71 83 73 83 75 80" stroke="#4a2c24" stroke-width="2.5" stroke-linecap="round" />
-                            <path d="M38 62C38 40 52 28 70 28C88 28 102 40 102 62C88 56 52 56 38 62Z" fill="#ffd13b" stroke="#5a382e" stroke-width="3.2" stroke-linejoin="round" />
-                            <circle cx="70" cy="22" r="7" fill="#ffe47a" stroke="#5a382e" stroke-width="3" />
-                        </svg>
-                    </div>
-
-                    <h2 class="text-xl sm:text-2xl font-extrabold drop-shadow-sm mb-3.5">
-                        Коли тобі зручно? 🗓️
-                    </h2>
-
-                    <div id="sunday-options" class="space-y-2.5 text-left">
-                        <button
-                            type="button"
-                            data-label="Неділя, 29 листопада 2026 р. — 18:00"
-                            data-date-only="Неділя, 29 листопада 2026 р."
-                            data-time-only="18:00"
-                            data-iso="2026-11-29T18:00:00"
-                            class="sunday-option option-tile selected w-full rounded-2xl px-4 py-3 flex items-center justify-between gap-2.5"
-                        >
-                            <span class="text-xs sm:text-sm font-extrabold">
-                                Неділя, 29 листопада 2026 р. — 18:00
-                            </span>
-                            <span class="radio-ring w-5 h-5 rounded-full border-2 border-current flex items-center justify-center shrink-0">
-                                <span class="radio-dot w-2.5 h-2.5 rounded-full bg-current"></span>
-                            </span>
-                        </button>
-
-                        <button
-                            type="button"
-                            data-label="Неділя, 29 листопада 2026 р. — 19:00"
-                            data-date-only="Неділя, 29 листопада 2026 р."
-                            data-time-only="19:00"
-                            data-iso="2026-11-29T19:00:00"
-                            class="sunday-option option-tile w-full rounded-2xl px-4 py-3 flex items-center justify-between gap-2.5"
-                        >
-                            <span class="text-xs sm:text-sm font-extrabold">
-                                Неділя, 29 листопада 2026 р. — 19:00
-                            </span>
-                            <span class="radio-ring w-5 h-5 rounded-full border-2 border-current flex items-center justify-center shrink-0">
-                                <span class="radio-dot w-2.5 h-2.5 rounded-full bg-current opacity-0"></span>
-                            </span>
-                        </button>
-
-                        <button
-                            type="button"
-                            data-label="Неділя, 29 листопада 2026 р. — 20:00"
-                            data-date-only="Неділя, 29 листопада 2026 р."
-                            data-time-only="20:00"
-                            data-iso="2026-11-29T20:00:00"
-                            class="sunday-option option-tile w-full rounded-2xl px-4 py-3 flex items-center justify-between gap-2.5"
-                        >
-                            <span class="text-xs sm:text-sm font-extrabold">
-                                Неділя, 29 листопада 2026 р. — 20:00
-                            </span>
-                            <span class="radio-ring w-5 h-5 rounded-full border-2 border-current flex items-center justify-center shrink-0">
-                                <span class="radio-dot w-2.5 h-2.5 rounded-full bg-current opacity-0"></span>
-                            </span>
-                        </button>
-                    </div>
-
-                    <!-- Запропонувати свій час -->
-                    <div class="mt-3">
-                        <button
-                            type="button"
-                            id="btn-custom-time-toggle"
-                            class="text-xs sm:text-sm font-bold text-white underline underline-offset-4 decoration-white/80 hover:decoration-white py-1"
-                        >
-                            Запропонувати свій час
-                        </button>
-
-                        <div id="custom-time-panel" class="hidden mt-2.5 bg-white/25 border border-white/50 rounded-2xl p-3 flex flex-col sm:flex-row gap-2">
-                            <input
-                                type="date"
-                                id="custom-date"
-                                value="2026-11-29"
-                                class="flex-1 bg-white text-[#14532d] font-bold rounded-xl px-3 py-2 outline-none"
-                            />
-                            <input
-                                type="time"
-                                id="custom-time"
-                                value="18:30"
-                                class="w-full sm:w-28 bg-white text-[#14532d] font-bold rounded-xl px-3 py-2 outline-none"
-                            />
-                        </div>
-                    </div>
-
-                    <button
-                        type="button"
-                        id="btn-confirm-time"
-                        class="mt-4 w-full bg-white text-[#14532d] hover:bg-emerald-50 active:scale-95 font-extrabold py-3.5 px-6 rounded-2xl shadow-md transition"
-                    >
-                        Підтвердити 👌
-                    </button>
-                </div>
-            </section>
-
-            <!-- ЕКРАН 5: Чим займемося? (сірий котик масажує спинку білому котику + 4 анімовані картки) -->
-            <section id="screen-5" class="step-section">
-                <div class="invite-card p-5 sm:p-6 text-center">
-                    <!-- Анімована сценка: сірий котик масажує спинку білому котику під пульсуючим червоним сердечком -->
-                    <div class="flex justify-center mb-1.5">
-                        <svg class="w-36 h-28 sm:w-40 sm:h-30" viewBox="0 0 180 140" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <!-- Пульсуюче червоне сердечко -->
-                            <g class="anim-heart">
-                                <path d="M64 33C64 33 50 25 50 17C50 13 53 10.5 57 10.5C59.5 10.5 62 12 64 14.5C66 12 68.5 10.5 71 10.5C75 10.5 78 13 78 17C78 25 64 33 64 33Z" fill="#ff4d6d" stroke="#5a382e" stroke-width="2.4" stroke-linejoin="round" />
-                            </g>
-
-                            <!-- Білий котик лежить на животику із заплющеними задоволеними оченятами -->
-                            <g class="white-cat-back">
-                                <path d="M42 97C29 95 24 84 30 76" stroke="#5a382e" stroke-width="3.2" stroke-linecap="round" fill="none" />
-                                <ellipse cx="76" cy="96" rx="35" ry="18" fill="#ffffff" stroke="#5a382e" stroke-width="3.2" />
-                                <ellipse cx="47" cy="108" rx="9" ry="5" fill="#ffffff" stroke="#5a382e" stroke-width="3" />
-                                <ellipse cx="52" cy="84" rx="23" ry="19" fill="#ffffff" stroke="#5a382e" stroke-width="3.2" />
-                                <path d="M35 71L31 54L47 63Z" fill="#ffffff" stroke="#5a382e" stroke-width="3" stroke-linejoin="round" />
-                                <path d="M37 68L35 58L44 63Z" fill="#ffb3c6" />
-                                <path d="M63 65L71 51L73 68Z" fill="#ffffff" stroke="#5a382e" stroke-width="3" stroke-linejoin="round" />
-                                <ellipse cx="41" cy="88" rx="4.5" ry="2.8" fill="#ff9eb5" opacity="0.8" />
-                                <ellipse cx="62" cy="88" rx="4.5" ry="2.8" fill="#ff9eb5" opacity="0.8" />
-                                <path d="M42 83C44.5 80.5 48 80.5 50 83" stroke="#4a2c24" stroke-width="2.6" stroke-linecap="round" />
-                                <path d="M55 83C57.5 80.5 61 80.5 63 83" stroke="#4a2c24" stroke-width="2.6" stroke-linecap="round" />
-                                <path d="M49 87C50.5 92 54.5 92 55.5 87Z" fill="#ff758f" stroke="#4a2c24" stroke-width="2.2" stroke-linejoin="round" />
-                            </g>
-
-                            <!-- Сірий котик робить масаж спинки -->
-                            <g class="grey-cat-body">
-                                <path d="M134 104C147 101 152 90 146 82" stroke="#5a382e" stroke-width="3.2" stroke-linecap="round" fill="none" />
-                                <ellipse cx="115" cy="96" rx="22" ry="22" fill="#b4bac2" stroke="#5a382e" stroke-width="3.2" />
-                                <ellipse cx="115" cy="64" rx="25" ry="21" fill="#b4bac2" stroke="#5a382e" stroke-width="3.2" />
-                                <path d="M95 50L91 32L107 43Z" fill="#b4bac2" stroke="#5a382e" stroke-width="3" stroke-linejoin="round" />
-                                <path d="M97 47L95 37L104 43Z" fill="#f3a6b6" />
-                                <path d="M134 50L139 32L122 43Z" fill="#b4bac2" stroke="#5a382e" stroke-width="3" stroke-linejoin="round" />
-                                <path d="M132 47L135 37L125 43Z" fill="#f3a6b6" />
-                                <ellipse cx="98" cy="69" rx="4.5" ry="2.8" fill="#f29cb0" opacity="0.8" />
-                                <ellipse cx="132" cy="69" rx="4.5" ry="2.8" fill="#f29cb0" opacity="0.8" />
-                                <circle cx="104" cy="64" r="3.4" fill="#4a2c24" />
-                                <circle cx="103" cy="63" r="1.2" fill="#ffffff" />
-                                <circle cx="126" cy="64" r="3.4" fill="#4a2c24" />
-                                <circle cx="125" cy="63" r="1.2" fill="#ffffff" />
-                                <path d="M110 70C112 72.5 114 72.5 115 70.5C116 72.5 118 72.5 120 70" stroke="#4a2c24" stroke-width="2.4" stroke-linecap="round" />
-
-                                <!-- Анімовані лапки, що труть спинку -->
-                                <g class="grey-paw-left">
-                                    <ellipse cx="86" cy="84" rx="8.5" ry="5.5" transform="rotate(-14 86 84)" fill="#b4bac2" stroke="#5a382e" stroke-width="3" />
-                                </g>
-                                <g class="grey-paw-right">
-                                    <ellipse cx="98" cy="90" rx="8.5" ry="5.5" transform="rotate(-8 98 90)" fill="#b4bac2" stroke="#5a382e" stroke-width="3" />
-                                </g>
-                            </g>
-                        </svg>
-                    </div>
-
-                    <h2 class="text-xl sm:text-2xl font-extrabold drop-shadow-sm">
-                        Чим займемося? 😊
-                    </h2>
-                    <p class="text-xs sm:text-sm font-medium text-white/95 mb-3.5">
-                        Обирай, що до душі
-                    </p>
-
-                    <!-- Сітка 2x2 з анімованими картками -->
-                    <div class="grid grid-cols-2 gap-3 mb-3.5">
-                        <!-- Піца -->
-                        <button
-                            type="button"
-                            data-activity="Піца"
-                            class="activity-option option-tile selected rounded-2xl p-3.5 flex flex-col items-center justify-center gap-1.5"
-                        >
-                            <svg class="w-11 h-11 overflow-visible" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path class="steam-line-1" d="M22 14C20 11 24 8 22 5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" />
-                                <path class="steam-line-2" d="M38 13C36 10 40 7 38 4" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" />
-                                <g class="pizza-slice-anim">
-                                    <path d="M13 21C25 15 39 15 51 21L32 55L13 21Z" fill="#f7b24b" stroke="#2d1e17" stroke-width="3" stroke-linejoin="round" />
-                                    <path d="M17 24C26 19 38 19 47 24L32 51L17 24Z" fill="#ffd95a" stroke="#2d1e17" stroke-width="2.2" stroke-linejoin="round" />
-                                    <path class="cheese-drop-anim" d="M44 23C44 27 46 30 44 33C42 30 44 27 44 23Z" fill="#ffd95a" stroke="#2d1e17" stroke-width="2" stroke-linejoin="round" />
-                                    <circle cx="28" cy="27" r="4" fill="#e63946" stroke="#2d1e17" stroke-width="1.8" />
-                                    <circle cx="37" cy="31" r="3.6" fill="#e63946" stroke="#2d1e17" stroke-width="1.8" />
-                                    <circle cx="32" cy="40" r="3.8" fill="#e63946" stroke="#2d1e17" stroke-width="1.8" />
-                                </g>
-                            </svg>
-                            <span class="font-extrabold text-sm">Піца</span>
-                        </button>
-
-                        <!-- Кіно -->
-                        <button
-                            type="button"
-                            data-activity="Кіно"
-                            class="activity-option option-tile rounded-2xl p-3.5 flex flex-col items-center justify-center gap-1.5"
-                        >
-                            <svg class="w-11 h-11 overflow-visible" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path class="star-twinkle-anim" d="M52 10L53.5 13.5L57 15L53.5 16.5L52 20L50.5 16.5L47 15L50.5 13.5L52 10Z" fill="#fff3b0" />
-                                <g class="clapper-body-anim">
-                                    <rect x="12" y="27" width="40" height="24" rx="5" fill="#2b2d42" stroke="#18181b" stroke-width="3" />
-                                    <line x1="14" y1="36" x2="50" y2="36" stroke="#ffffff" stroke-width="2.2" opacity="0.65" />
-                                    <line x1="22" y1="36" x2="22" y2="51" stroke="#ffffff" stroke-width="2.2" opacity="0.65" />
-                                    <g class="clapper-top-anim">
-                                        <path d="M12 27L12 18C12 16 14 14 16 14L50 11C52 11 54 12 54 14L55 21L12 27Z" fill="#2b2d42" stroke="#18181b" stroke-width="3" stroke-linejoin="round" />
-                                        <path d="M21 14L25 25M32 13L36 24M43 12L47 23" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" />
-                                    </g>
-                                </g>
-                            </svg>
-                            <span class="font-extrabold text-sm">Кіно</span>
-                        </button>
-
-                        <!-- Настолки -->
-                        <button
-                            type="button"
-                            data-activity="Настолки"
-                            class="activity-option option-tile rounded-2xl p-3.5 flex flex-col items-center justify-center gap-1.5"
-                        >
-                            <svg class="w-11 h-11 overflow-visible" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <g class="die-hop-anim">
-                                    <path d="M32 12L50 22V42L32 52L14 42V22L32 12Z" fill="#ffffff" stroke="#1e293b" stroke-width="3" stroke-linejoin="round" />
-                                    <path d="M14 22L32 32L50 22" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round" />
-                                    <path d="M32 32V52" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round" />
-                                    <circle class="pip-shine-anim" cx="32" cy="22" r="4" fill="#ef4444" />
-                                    <circle cx="22" cy="31" r="2.3" fill="#1e293b" />
-                                    <circle cx="26" cy="41" r="2.3" fill="#1e293b" />
-                                    <circle cx="38" cy="37" r="2.2" fill="#1e293b" />
-                                    <circle cx="44" cy="32" r="2.2" fill="#1e293b" />
-                                </g>
-                            </svg>
-                            <span class="font-extrabold text-sm">Настолки</span>
-                        </button>
-
-                        <!-- Коктейлі -->
-                        <button
-                            type="button"
-                            data-activity="Коктейлі"
-                            class="activity-option option-tile rounded-2xl p-3.5 flex flex-col items-center justify-center gap-1.5"
-                        >
-                            <svg class="w-11 h-11 overflow-visible" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <g class="cocktail-rock-anim">
-                                    <path d="M37 26L43 11L49 13" stroke="#ff595e" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
-                                    <circle cx="20" cy="24" r="7.5" fill="#8ac926" stroke="#1e293b" stroke-width="2.5" />
-                                    <circle cx="20" cy="24" r="4.5" fill="#d9ed92" />
-                                    <path d="M21 26H43L39 46C38.5 48.5 36.5 50 34 50H30C27.5 50 25.5 48.5 25 46L21 26Z" fill="#ff9f1c" stroke="#1e293b" stroke-width="2.8" stroke-linejoin="round" />
-                                    <line x1="32" y1="50" x2="32" y2="57" stroke="#1e293b" stroke-width="3" stroke-linecap="round" />
-                                    <line x1="25" y1="57" x2="39" y2="57" stroke="#1e293b" stroke-width="3" stroke-linecap="round" />
-                                    <circle class="bubble-1" cx="29" cy="39" r="2.2" fill="#fff3b0" />
-                                    <circle class="bubble-2" cx="35" cy="36" r="2.6" fill="#fff3b0" />
-                                    <circle class="bubble-3" cx="32" cy="43" r="1.8" fill="#fff3b0" />
-                                </g>
-                            </svg>
-                            <span class="font-extrabold text-sm">Коктейлі</span>
-                        </button>
-                    </div>
-
-                    <!-- Власний варіант і кнопка «Далі →» -->
-                    <div class="flex flex-col sm:flex-row gap-2">
-                        <input
-                            type="text"
-                            id="custom-activity-input"
-                            placeholder="Або впиши свій варіант... ✨"
-                            class="flex-1 bg-white/90 focus:bg-white text-[#14532d] placeholder:text-emerald-900/55 font-semibold rounded-2xl px-4 py-3 outline-none border border-white/70"
-                        />
-                        <button
-                            type="button"
-                            id="btn-to-summary"
-                            class="bg-white text-[#14532d] hover:bg-emerald-50 active:scale-95 font-extrabold py-3 px-5 rounded-2xl shadow-md transition shrink-0"
-                        >
-                            Далі →
-                        </button>
-                    </div>
-                </div>
-            </section>
-
-            <!-- ЕКРАН 6: Фінал та живий таймер зворотного відліку -->
-            <section id="screen-6" class="step-section relative">
-                <canvas id="confetti-canvas" class="w-full h-full pointer-events-none rounded-[26px]" style="position: absolute; inset: 0; z-index: 15;"></canvas>
-
-                <div class="invite-card p-5 sm:p-6 text-center relative" style="z-index: 10;">
-                    <!-- Радісний котик -->
-                    <div class="flex justify-center mb-1.5">
-                        <svg class="w-20 h-20 sm:w-24 sm:h-24 anim-float" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <ellipse cx="70" cy="108" rx="28" ry="20" fill="#ffd9d9" stroke="#5a382e" stroke-width="3.2" />
-                            <path d="M44 58L38 30L64 44Z" fill="#ffd9d9" stroke="#5a382e" stroke-width="3.2" stroke-linejoin="round" />
-                            <path d="M96 58L102 30L76 44Z" fill="#ffd9d9" stroke="#5a382e" stroke-width="3.2" stroke-linejoin="round" />
-                            <ellipse cx="70" cy="68" rx="34" ry="27" fill="#ffd9d9" stroke="#5a382e" stroke-width="3.2" />
-                            <circle cx="56" cy="67" r="4" fill="#4a2c24" />
-                            <circle cx="84" cy="67" r="4" fill="#4a2c24" />
-                            <ellipse cx="48" cy="74" rx="5.5" ry="3.5" fill="#ff99ad" opacity="0.75" />
-                            <ellipse cx="92" cy="74" rx="5.5" ry="3.5" fill="#ff99ad" opacity="0.75" />
-                            <path d="M64 74C66 80 74 80 76 74Z" fill="#ff758f" stroke="#4a2c24" stroke-width="2.4" stroke-linejoin="round" />
-                        </svg>
-                    </div>
-
-                    <h2 class="text-2xl sm:text-3xl font-black drop-shadow-sm mb-1">
-                        Ура! Це побачення 💛
-                    </h2>
-                    <p id="summary-headline" class="text-xs sm:text-sm font-semibold text-white/95 mb-3.5">
-                        Чекаю на тебе в неділю о 18:00. Нас чекає: Піца
-                    </p>
-
-                    <!-- Таймер зворотного відліку -->
-                    <div class="grid grid-cols-4 gap-2 mb-4">
-                        <div class="bg-white/25 border border-white/50 rounded-2xl py-2 px-1">
-                            <div id="cd-days" class="text-lg sm:text-xl font-black leading-tight">00</div>
-                            <div class="text-[10px] font-extrabold uppercase tracking-wider mt-0.5">Днів</div>
-                        </div>
-                        <div class="bg-white/25 border border-white/50 rounded-2xl py-2 px-1">
-                            <div id="cd-hours" class="text-lg sm:text-xl font-black leading-tight">00</div>
-                            <div class="text-[10px] font-extrabold uppercase tracking-wider mt-0.5">Годин</div>
-                        </div>
-                        <div class="bg-white/25 border border-white/50 rounded-2xl py-2 px-1">
-                            <div id="cd-minutes" class="text-lg sm:text-xl font-black leading-tight">00</div>
-                            <div class="text-[10px] font-extrabold uppercase tracking-wider mt-0.5">Хвилин</div>
-                        </div>
-                        <div class="bg-white/25 border border-white/50 rounded-2xl py-2 px-1">
-                            <div id="cd-seconds" class="text-lg sm:text-xl font-black leading-tight">00</div>
-                            <div class="text-[10px] font-extrabold uppercase tracking-wider mt-0.5">Секунд</div>
-                        </div>
-                    </div>
-
-                    <!-- Підсумкові картки -->
-                    <div class="space-y-2 text-left mb-4">
-                        <div class="option-tile rounded-2xl px-4 py-2.5 flex items-center gap-3">
-                            <span class="text-lg shrink-0">📅</span>
-                            <div class="min-w-0">
-                                <div class="text-[10px] font-extrabold uppercase tracking-wider opacity-80">КОЛИ</div>
-                                <div id="summary-when" class="font-extrabold text-xs sm:text-sm truncate">Неділя, 29 листопада 2026 р.</div>
-                            </div>
-                        </div>
-
-                        <div class="option-tile rounded-2xl px-4 py-2.5 flex items-center gap-3">
-                            <span class="text-lg shrink-0">⏰</span>
-                            <div class="min-w-0">
-                                <div class="text-[10px] font-extrabold uppercase tracking-wider opacity-80">О КОТРІЙ</div>
-                                <div id="summary-at" class="font-extrabold text-xs sm:text-sm truncate">18:00</div>
-                            </div>
-                        </div>
-
-                        <div class="option-tile rounded-2xl px-4 py-2.5 flex items-center gap-3">
-                            <span class="text-lg shrink-0">✨</span>
-                            <div class="min-w-0">
-                                <div class="text-[10px] font-extrabold uppercase tracking-wider opacity-80">ЩО</div>
-                                <div id="summary-what" class="font-extrabold text-xs sm:text-sm truncate">Піца</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <button
-                        type="button"
-                        id="btn-copy-summary"
-                        class="w-full bg-white text-[#14532d] hover:bg-emerald-50 active:scale-95 font-extrabold py-3.5 px-4 rounded-2xl shadow-md transition"
-                    >
-                        Скопіювати відповідь 📋
-                    </button>
-                    <p id="copy-status" class="text-xs font-extrabold text-white mt-2 min-h-[18px]"></p>
-
-                    <button
-                        type="button"
-                        id="btn-restart"
-                        class="mt-1 text-xs font-bold text-white/90 hover:text-white underline underline-offset-4 py-1"
-                    >
-                        Почати спочатку
-                    </button>
-                </div>
-            </section>
-        </div>
+  <div class="app-shell">
+    <div class="top-bar">
+      <div class="step-badge" id="step-indicator">Крок 1 / 6</div>
+      <button type="button" class="back-btn" id="btn-back" hidden>← Назад</button>
     </div>
 
-    <script>
-        (function () {
-            const state = {
-                currentStep: 1,
-                totalSteps: 6,
-                glassCleared: false,
-                noDodges: 0,
-                customTimeActive: false,
-                whenText: 'Неділя, 29 листопада 2026 р.',
-                atText: '18:00',
-                targetDate: new Date('2026-11-29T18:00:00'),
-                activity: 'Піца'
-            };
+    <!-- ЕКРАН 1: Запотіле скло -->
+    <section class="screen active" id="screen-1">
+      <h1 class="screen-title">Що це? 🤭</h1>
+      <p class="screen-subtitle">За цим склом — дещо особливе</p>
+      <p class="screen-hint">Зітри димку пальцем або курсором (потрібно ~90%)</p>
 
-            const dodgeCaptions = [
-                'Обіцяю, буде затишно, тепло й весело ✨',
-                'Ой, кнопка «Ні» щось вислизнула 😅',
-                'Спробуй натиснути «Так!» 😉',
-                'Вона не хоче натискатись — обирай «Так!» 💖'
-            ];
+      <div class="scratch-box" id="scratch-box">
+        <div class="scratch-underlay">
+          <div class="scratch-envelope">💌</div>
+          <div class="scratch-underlay-title">Майже готово!</div>
+          <div class="scratch-underlay-text">Дотирай скло далі, щоб відкрити запрошення</div>
+        </div>
+        <canvas id="scratch-canvas"></canvas>
+      </div>
 
-            function goToStep(stepNum) {
-                state.currentStep = Math.max(1, Math.min(state.totalSteps, stepNum));
+      <div class="progress-row">
+        <div class="progress-meta">
+          <span id="scratch-percent-label">Стерто: 0%</span>
+          <span>До відкриття: 90%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="scratch-progress-fill"></div>
+        </div>
+      </div>
 
-                document.querySelectorAll('.step-section').forEach((el) => {
-                    el.classList.remove('active');
-                });
-                const activeEl = document.getElementById(`screen-${state.currentStep}`);
-                if (activeEl) activeEl.classList.add('active');
+      <div class="secondary-action-row">
+        <button type="button" class="ghost-btn" id="btn-fog-again">Запотіти знову</button>
+      </div>
+    </section>
 
-                const badge = document.getElementById('step-badge');
-                if (badge) badge.textContent = `Крок ${state.currentStep} / ${state.totalSteps}`;
+    <!-- ЕКРАН 2: Головне питання -->
+    <section class="screen" id="screen-2">
+      <svg class="hero-svg cat-flower-bob" viewBox="0 0 140 120" aria-hidden="true">
+        <ellipse cx="70" cy="108" rx="34" ry="6" fill="rgba(24,118,58,0.18)" />
+        <path d="M40 52 L34 26 L56 40 Z" fill="#ffffff" stroke="#5c3a2e" stroke-width="3.2" stroke-linejoin="round" />
+        <path d="M100 52 L106 26 L84 40 Z" fill="#ffffff" stroke="#5c3a2e" stroke-width="3.2" stroke-linejoin="round" />
+        <path d="M42 48 L38 33 L52 42 Z" fill="#ffb3c6" />
+        <path d="M98 48 L102 33 L88 42 Z" fill="#ffb3c6" />
+        <ellipse cx="70" cy="64" rx="35" ry="29" fill="#ffffff" stroke="#5c3a2e" stroke-width="3.2" />
+        <ellipse cx="70" cy="94" rx="25" ry="16" fill="#ffffff" stroke="#5c3a2e" stroke-width="3.2" />
+        <circle cx="57" cy="62" r="4.2" fill="#5c3a2e" />
+        <circle cx="83" cy="62" r="4.2" fill="#5c3a2e" />
+        <ellipse cx="48" cy="69" rx="5.5" ry="3.2" fill="#ff9ebb" opacity="0.7" />
+        <ellipse cx="92" cy="69" rx="5.5" ry="3.2" fill="#ff9ebb" opacity="0.7" />
+        <path d="M65 68 Q70 73 75 68" fill="none" stroke="#5c3a2e" stroke-width="2.8" stroke-linecap="round" />
+        <path d="M95 92 Q114 86 111 72" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" />
+        <path d="M95 92 Q114 86 111 72" fill="none" stroke="#5c3a2e" stroke-width="3" stroke-linecap="round" />
+        <line x1="56" y1="88" x2="52" y2="75" stroke="#4ea85a" stroke-width="3.5" stroke-linecap="round" />
+        <circle cx="52" cy="72" r="5" fill="#ff6b9d" />
+        <circle cx="47" cy="75" r="4.5" fill="#ff8fab" />
+        <circle cx="57" cy="75" r="4.5" fill="#ff8fab" />
+        <circle cx="52" cy="79" r="4.5" fill="#ff6b9d" />
+        <circle cx="52" cy="75" r="3" fill="#ffd166" />
+      </svg>
 
-                const backBtn = document.getElementById('btn-back');
-                if (backBtn) backBtn.classList.toggle('hidden', state.currentStep === 1);
+      <h2 class="screen-title">Підеш зі мною на побачення? 💌</h2>
+      <p class="screen-subtitle">Обіцяю затишний вечір і гарний настрій</p>
 
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+      <div class="arena-box" id="choice-arena">
+        <div class="choice-buttons-wrap" id="choice-wrap">
+          <button type="button" class="yes-btn" id="btn-yes">Так! 😍</button>
+          <button type="button" class="no-btn" id="btn-no">Ні 😢</button>
+        </div>
+      </div>
+      <div class="tease-note" id="tease-note"></div>
+    </section>
 
-                if (state.currentStep === 1 && !state.glassCleared) {
-                    requestAnimationFrame(initScratchLayer);
-                }
-                if (state.currentStep === 6) {
-                    updateSummaryView();
-                    runConfetti();
-                }
+    <!-- ЕКРАН 3: Підтвердження -->
+    <section class="screen" id="screen-3">
+      <svg class="hero-svg" viewBox="0 0 140 120" aria-hidden="true">
+        <ellipse cx="70" cy="108" rx="34" ry="6" fill="rgba(24,118,58,0.18)" />
+        <path d="M41 50 L35 25 L57 39 Z" fill="#ffd6e5" stroke="#5c3a2e" stroke-width="3.2" stroke-linejoin="round" />
+        <path d="M99 50 L105 25 L83 39 Z" fill="#ffd6e5" stroke="#5c3a2e" stroke-width="3.2" stroke-linejoin="round" />
+        <ellipse cx="70" cy="63" rx="34" ry="28" fill="#ffd6e5" stroke="#5c3a2e" stroke-width="3.2" />
+        <ellipse cx="70" cy="93" rx="24" ry="16" fill="#ffd6e5" stroke="#5c3a2e" stroke-width="3.2" />
+        <path d="M53 61 Q57 56 61 61" fill="none" stroke="#5c3a2e" stroke-width="3" stroke-linecap="round" />
+        <path d="M79 61 Q83 56 87 61" fill="none" stroke="#5c3a2e" stroke-width="3" stroke-linecap="round" />
+        <path d="M65 68 Q70 74 75 68 Z" fill="#ff6b9d" stroke="#5c3a2e" stroke-width="2" />
+        <g class="heart-pulse">
+          <path d="M70 95 C70 95 48 81 48 68 C48 61 54 57 60 57 C64 57 68 60 70 63 C72 60 76 57 80 57 C86 57 92 61 92 68 C92 81 70 95 70 95 Z" fill="#ff4d6d" stroke="#5c3a2e" stroke-width="2.8" />
+        </g>
+      </svg>
+
+      <h2 class="screen-title">Ура! Ти сказала «Так»! 🎉</h2>
+      <p class="screen-subtitle">Я вже посміхаюся до вух</p>
+      <p class="screen-hint">Давай оберемо зручний час та чим займемося</p>
+
+      <button type="button" class="primary-btn" id="btn-to-time">Обрати час →</button>
+    </section>
+
+    <!-- ЕКРАН 4: Вибір часу (тільки Неділя: 18:00, 19:00, 20:00) -->
+    <section class="screen" id="screen-4">
+      <svg class="hero-svg cat-flower-bob" viewBox="0 0 140 120" aria-hidden="true">
+        <ellipse cx="70" cy="108" rx="30" ry="6" fill="rgba(24,118,58,0.18)" />
+        <ellipse cx="70" cy="68" rx="30" ry="25" fill="#ffe5ec" stroke="#5c3a2e" stroke-width="3.2" />
+        <ellipse cx="70" cy="95" rx="22" ry="13" fill="#ffe5ec" stroke="#5c3a2e" stroke-width="3.2" />
+        <path d="M40 56 Q70 30 100 56 Z" fill="#ffd166" stroke="#5c3a2e" stroke-width="3.2" stroke-linejoin="round" />
+        <rect x="38" y="52" width="64" height="10" rx="5" fill="#ffd166" stroke="#5c3a2e" stroke-width="3" />
+        <circle cx="70" cy="36" r="8" fill="#ffd166" stroke="#5c3a2e" stroke-width="3" />
+        <circle cx="58" cy="70" r="3.8" fill="#5c3a2e" />
+        <circle cx="82" cy="70" r="3.8" fill="#5c3a2e" />
+        <path d="M65 75 Q70 80 75 75" fill="none" stroke="#5c3a2e" stroke-width="2.8" stroke-linecap="round" />
+      </svg>
+
+      <h2 class="screen-title">Коли тобі зручно? 🗓️</h2>
+      <p class="screen-subtitle">Обери час у неділю</p>
+
+      <div class="time-list" id="time-list">
+        <button type="button" class="time-option" data-time="18:00">
+          <div class="time-left">
+            <div class="time-cal-icon">📅</div>
+            <div>
+              <div class="time-day">Неділя</div>
+              <div class="time-clock">18:00</div>
+            </div>
+          </div>
+          <div class="radio-circle"></div>
+        </button>
+
+        <button type="button" class="time-option" data-time="19:00">
+          <div class="time-left">
+            <div class="time-cal-icon">📅</div>
+            <div>
+              <div class="time-day">Неділя</div>
+              <div class="time-clock">19:00</div>
+            </div>
+          </div>
+          <div class="radio-circle"></div>
+        </button>
+
+        <button type="button" class="time-option" data-time="20:00">
+          <div class="time-left">
+            <div class="time-cal-icon">📅</div>
+            <div>
+              <div class="time-day">Неділя</div>
+              <div class="time-clock">20:00</div>
+            </div>
+          </div>
+          <div class="radio-circle"></div>
+        </button>
+      </div>
+
+      <div class="confirm-time-wrap">
+        <button type="button" class="primary-btn" id="btn-confirm-time" disabled>Підтвердити 👌</button>
+      </div>
+    </section>
+
+    <!-- ЕКРАН 5: Чим займемося? (Сірий котик лежить, білий котик тре спинку) -->
+    <section class="screen" id="screen-5">
+      <svg class="hero-svg" viewBox="0 0 140 116" aria-hidden="true">
+        <ellipse cx="70" cy="105" rx="46" ry="6" fill="rgba(24,118,58,0.18)" />
+        <g class="heart-pulse">
+          <path d="M36 34 C36 34 25 26 25 19 C25 15.5 28 13.5 31 13.5 C33.5 13.5 35 15 36 16.8 C37 15 38.5 13.5 41 13.5 C44 13.5 47 15.5 47 19 C47 26 36 34 36 34 Z" fill="#ff5c77" />
+        </g>
+
+        <!-- Сірий котик лежить -->
+        <g class="massage-grey-relax">
+          <path d="M26 70 L21 56 L35 64 Z" fill="#9ea4ad" stroke="#5c3a2e" stroke-width="3" stroke-linejoin="round" />
+          <path d="M58 68 L64 55 L49 62 Z" fill="#9ea4ad" stroke="#5c3a2e" stroke-width="3" stroke-linejoin="round" />
+          <ellipse cx="44" cy="76" rx="22" ry="15" fill="#adb5bd" stroke="#5c3a2e" stroke-width="3.2" />
+          <ellipse cx="66" cy="84" rx="22" ry="13" fill="#adb5bd" stroke="#5c3a2e" stroke-width="3.2" />
+          <path d="M34 75 Q37 72 40 75" fill="none" stroke="#5c3a2e" stroke-width="2.6" stroke-linecap="round" />
+          <path d="M48 75 Q51 72 54 75" fill="none" stroke="#5c3a2e" stroke-width="2.6" stroke-linecap="round" />
+          <path d="M42 79 Q44 83 47 79" fill="none" stroke="#5c3a2e" stroke-width="2.5" stroke-linecap="round" />
+        </g>
+
+        <!-- Білий котик стоїть і тре спинку -->
+        <g class="massage-body-white">
+          <path d="M104 88 Q121 82 118 67" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" />
+          <path d="M104 88 Q121 82 118 67" fill="none" stroke="#5c3a2e" stroke-width="3" stroke-linecap="round" />
+          <ellipse cx="92" cy="82" rx="18" ry="16" fill="#ffffff" stroke="#5c3a2e" stroke-width="3.2" />
+          <path d="M68 42 L63 18 L83 32 Z" fill="#ffffff" stroke="#5c3a2e" stroke-width="3.2" stroke-linejoin="round" />
+          <path d="M108 42 L113 18 L93 32 Z" fill="#ffffff" stroke="#5c3a2e" stroke-width="3.2" stroke-linejoin="round" />
+          <ellipse cx="88" cy="52" rx="28" ry="22" fill="#ffffff" stroke="#5c3a2e" stroke-width="3.2" />
+          <circle cx="78" cy="53" r="3.6" fill="#5c3a2e" />
+          <circle cx="98" cy="53" r="3.6" fill="#5c3a2e" />
+          <ellipse cx="71" cy="59" rx="4.5" ry="2.6" fill="#ff9ebb" opacity="0.75" />
+          <ellipse cx="105" cy="59" rx="4.5" ry="2.6" fill="#ff9ebb" opacity="0.75" />
+          <path d="M84 58 Q88 62 92 58" fill="none" stroke="#5c3a2e" stroke-width="2.6" stroke-linecap="round" />
+        </g>
+
+        <!-- Ручки білого котика в анімації тертя -->
+        <ellipse class="massage-paw-left" cx="76" cy="73" rx="6.5" ry="4.5" fill="#ffffff" stroke="#5c3a2e" stroke-width="2.8" />
+        <ellipse class="massage-paw-right" cx="88" cy="75" rx="6.5" ry="4.5" fill="#ffffff" stroke="#5c3a2e" stroke-width="2.8" />
+      </svg>
+
+      <h2 class="screen-title">Чим займемося? 😊</h2>
+      <p class="screen-subtitle">Обирай, що до душі</p>
+
+      <div class="activities-grid" id="activities-grid">
+        <!-- Піца -->
+        <button type="button" class="activity-card" data-activity="Піца 🍕">
+          <div class="act-anim">
+            <svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true">
+              <g class="pizza-steam">
+                <path d="M18 11 Q16 7 18 4" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+                <path d="M29 10 Q27 6 29 3" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+              </g>
+              <g class="pizza-slice">
+                <path d="M10 18 Q27 11 44 18 L27 48 Z" fill="#ffd166" stroke="#5c3a2e" stroke-width="2.8" stroke-linejoin="round" />
+                <path d="M10 18 Q27 11 44 18" fill="none" stroke="#f4a261" stroke-width="5.5" stroke-linecap="round" />
+                <path d="M10 18 Q27 11 44 18" fill="none" stroke="#5c3a2e" stroke-width="2.8" stroke-linecap="round" />
+                <circle cx="24" cy="24" r="3.4" fill="#e63946" />
+                <circle cx="33" cy="27" r="3.2" fill="#e63946" />
+                <circle cx="27" cy="34" r="3" fill="#e63946" />
+              </g>
+            </svg>
+          </div>
+          <span class="activity-label">Піца</span>
+        </button>
+
+        <!-- Кіно -->
+        <button type="button" class="activity-card" data-activity="Кіно 🎬">
+          <div class="act-anim">
+            <svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true">
+              <rect x="9" y="22" width="36" height="23" rx="4" fill="#3a3d42" stroke="#5c3a2e" stroke-width="2.6" />
+              <line x1="10" y1="31" x2="44" y2="31" stroke="#ffffff" stroke-width="2" opacity="0.65" />
+              <g class="clapper-top">
+                <rect x="9" y="13" width="36" height="9" rx="2.5" fill="#ffffff" stroke="#5c3a2e" stroke-width="2.6" />
+                <line x1="16" y1="13" x2="12" y2="22" stroke="#5c3a2e" stroke-width="3" />
+                <line x1="25" y1="13" x2="21" y2="22" stroke="#5c3a2e" stroke-width="3" />
+                <line x1="34" y1="13" x2="30" y2="22" stroke="#5c3a2e" stroke-width="3" />
+              </g>
+            </svg>
+          </div>
+          <span class="activity-label">Кіно</span>
+        </button>
+
+        <!-- Настолки -->
+        <button type="button" class="activity-card" data-activity="Настолки 🎲">
+          <div class="act-anim">
+            <svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true">
+              <g class="dice-jump">
+                <polygon points="27,10 43,19 27,28 11,19" fill="#ffffff" stroke="#5c3a2e" stroke-width="2.6" stroke-linejoin="round" />
+                <polygon points="11,19 27,28 27,45 11,36" fill="#e9ecef" stroke="#5c3a2e" stroke-width="2.6" stroke-linejoin="round" />
+                <polygon points="27,28 43,19 43,36 27,45" fill="#ced4da" stroke="#5c3a2e" stroke-width="2.6" stroke-linejoin="round" />
+                <circle cx="27" cy="19" r="3" fill="#e63946" />
+                <circle cx="18" cy="27" r="2.3" fill="#5c3a2e" />
+                <circle cx="21" cy="36" r="2.3" fill="#5c3a2e" />
+                <circle cx="33" cy="31" r="2.3" fill="#5c3a2e" />
+                <circle cx="37" cy="29" r="2.3" fill="#5c3a2e" />
+              </g>
+            </svg>
+          </div>
+          <span class="activity-label">Настолки</span>
+        </button>
+
+        <!-- Коктейлі -->
+        <button type="button" class="activity-card" data-activity="Коктейлі 🍹">
+          <div class="act-anim">
+            <svg viewBox="0 0 54 54" width="54" height="54" aria-hidden="true">
+              <g class="cocktail-bubble">
+                <circle cx="23" cy="14" r="2.2" fill="#ffffff" />
+                <circle cx="32" cy="12" r="1.7" fill="#ffffff" />
+              </g>
+              <g class="cocktail-sway">
+                <line x1="31" y1="9" x2="25" y2="28" stroke="#ff5c77" stroke-width="3" stroke-linecap="round" />
+                <path d="M16 20 H38 L33 37 C32.5 39 30.8 40 28.5 40 H25.5 C23.2 40 21.5 39 21 37 Z" fill="#ff9f1c" stroke="#5c3a2e" stroke-width="2.6" stroke-linejoin="round" />
+                <line x1="27" y1="40" x2="27" y2="47" stroke="#5c3a2e" stroke-width="2.8" stroke-linecap="round" />
+                <line x1="20" y1="47" x2="34" y2="47" stroke="#5c3a2e" stroke-width="3" stroke-linecap="round" />
+                <circle cx="38" cy="19" r="5.5" fill="#80ed99" stroke="#5c3a2e" stroke-width="2.2" />
+              </g>
+            </svg>
+          </div>
+          <span class="activity-label">Коктейлі</span>
+        </button>
+      </div>
+
+      <div class="custom-activity-row">
+        <input
+          type="text"
+          class="custom-input"
+          id="custom-activity-input"
+          placeholder="Або впиши свій варіант... ✨"
+          maxlength="60"
+        />
+        <button type="button" class="next-small-btn" id="btn-to-final">Далі →</button>
+      </div>
+    </section>
+
+    <!-- ЕКРАН 6: Фінал та таймер -->
+    <section class="screen" id="screen-6">
+      <h2 class="screen-title">Ура! Це побачення 💛</h2>
+      <p class="screen-subtitle" id="final-subtitle">Чекаю на тебе в неділю</p>
+
+      <div class="countdown-grid">
+        <div class="time-unit">
+          <div class="time-unit-val" id="cd-days">0</div>
+          <div class="time-unit-lbl">Днів</div>
+        </div>
+        <div class="time-unit">
+          <div class="time-unit-val" id="cd-hours">00</div>
+          <div class="time-unit-lbl">Годин</div>
+        </div>
+        <div class="time-unit">
+          <div class="time-unit-val" id="cd-mins">00</div>
+          <div class="time-unit-lbl">Хвилин</div>
+        </div>
+        <div class="time-unit">
+          <div class="time-unit-val" id="cd-secs">00</div>
+          <div class="time-unit-lbl">Секунд</div>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-line" id="summary-day">📅 Коли: Неділя</div>
+        <div class="summary-line" id="summary-time">🕒 Час: 19:00</div>
+        <div class="summary-line" id="summary-activity">✨ План: Піца 🍕</div>
+      </div>
+
+      <button type="button" class="primary-btn" id="btn-copy-summary">Скопіювати відповідь 📋</button>
+      <div class="copy-status" id="copy-status"></div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const state = {
+        currentScreen: 1,
+        selectedTime: "19:00",
+        selectedActivity: "Піца 🍕",
+        scratchCompleted: false,
+        noDodges: 0,
+        countdownTimer: null
+      };
+
+      const totalScreens = 6;
+      const stepIndicator = document.getElementById("step-indicator");
+      const btnBack = document.getElementById("btn-back");
+
+      function showScreen(num) {
+        state.currentScreen = num;
+        document.querySelectorAll(".screen").forEach((el) => {
+          el.classList.toggle("active", Number(el.id.replace("screen-", "")) === num);
+        });
+        stepIndicator.textContent = "Крок " + num + " / " + totalScreens;
+        btnBack.hidden = num === 1;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        if (num === 1) {
+          requestAnimationFrame(initScratchCanvas);
+        }
+        if (num === 6) {
+          updateSummaryAndTimer();
+          launchConfetti();
+        }
+      }
+
+      btnBack.addEventListener("click", function () {
+        if (state.currentScreen > 1) {
+          showScreen(state.currentScreen - 1);
+        }
+      });
+
+      /* ЕКРАН 1: Запотіле скло (відкриття після ~90% стертої площі) */
+      const scratchBox = document.getElementById("scratch-box");
+      const scratchCanvas = document.getElementById("scratch-canvas");
+      const scratchCtx = scratchCanvas.getContext("2d", { willReadFrequently: true });
+      const percentLabel = document.getElementById("scratch-percent-label");
+      const progressFill = document.getElementById("scratch-progress-fill");
+      const btnFogAgain = document.getElementById("btn-fog-again");
+
+      let isScratching = false;
+      let lastPt = null;
+      let checkThrottle = 0;
+
+      function initScratchCanvas() {
+        const rect = scratchBox.getBoundingClientRect();
+        const w = Math.max(1, Math.round(rect.width));
+        const h = Math.max(1, Math.round(rect.height));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        scratchCanvas.width = w * dpr;
+        scratchCanvas.height = h * dpr;
+        scratchCtx.setTransform(1, 0, 0, 1, 0, 0);
+        scratchCtx.scale(dpr, dpr);
+
+        scratchCtx.globalCompositeOperation = "source-over";
+        const grad = scratchCtx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, "rgba(235, 252, 241, 0.97)");
+        grad.addColorStop(1, "rgba(205, 245, 220, 0.97)");
+        scratchCtx.fillStyle = grad;
+        scratchCtx.fillRect(0, 0, w, h);
+
+        // Дрібні крапельки конденсату
+        for (let i = 0; i < 65; i++) {
+          const dx = (i * 47) % w;
+          const dy = (i * 83) % h;
+          const dr = 1.5 + (i % 3);
+          scratchCtx.beginPath();
+          scratchCtx.arc(dx, dy, dr, 0, Math.PI * 2);
+          scratchCtx.fillStyle = "rgba(255, 255, 255, 0.55)";
+          scratchCtx.fill();
+        }
+
+        scratchCtx.fillStyle = "#2b7a49";
+        scratchCtx.font = "700 15px -apple-system, BlinkMacSystemFont, sans-serif";
+        scratchCtx.textAlign = "center";
+        scratchCtx.fillText("Проведи пальцем по склу", w / 2, h / 2 - 4);
+        scratchCtx.font = "600 12.5px -apple-system, BlinkMacSystemFont, sans-serif";
+        scratchCtx.fillText("Потрібно стерти ~90%", w / 2, h / 2 + 18);
+
+        state.scratchCompleted = false;
+        setScratchProgress(0);
+      }
+
+      function setScratchProgress(pct) {
+        const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+        percentLabel.textContent = "Стерто: " + clamped + "%";
+        progressFill.style.width = clamped + "%";
+      }
+
+      function getCanvasPoint(clientX, clientY) {
+        const rect = scratchCanvas.getBoundingClientRect();
+        return {
+          x: clientX - rect.left,
+          y: clientY - rect.top
+        };
+      }
+
+      function eraseBetween(p1, p2) {
+        scratchCtx.save();
+        scratchCtx.globalCompositeOperation = "destination-out";
+        scratchCtx.lineCap = "round";
+        scratchCtx.lineJoin = "round";
+        scratchCtx.lineWidth = 44;
+        scratchCtx.beginPath();
+        scratchCtx.moveTo(p1.x, p1.y);
+        scratchCtx.lineTo(p2.x, p2.y);
+        scratchCtx.stroke();
+
+        scratchCtx.beginPath();
+        scratchCtx.arc(p2.x, p2.y, 22, 0, Math.PI * 2);
+        scratchCtx.fill();
+        scratchCtx.restore();
+      }
+
+      function evaluateScratchArea() {
+        if (state.scratchCompleted) return;
+        const w = scratchCanvas.width;
+        const h = scratchCanvas.height;
+        if (!w || !h) return;
+
+        const imgData = scratchCtx.getImageData(0, 0, w, h).data;
+        let cleared = 0;
+        let total = 0;
+        const step = 16; // швидка перевірка кожного 4-го пікселя по осях
+
+        for (let y = 0; y < h; y += step) {
+          for (let x = 0; x < w; x += step) {
+            total++;
+            const alpha = imgData[(y * w + x) * 4 + 3];
+            if (alpha < 128) {
+              cleared++;
             }
+          }
+        }
 
-            // === КРОК 1: Полотно запотілого скла ===
-            let isScratching = false;
-            let moveCount = 0;
-            let autoAdvanceTimer = null;
+        const pct = total ? (cleared / total) * 100 : 0;
+        setScratchProgress(pct);
 
-            function setScratchUi(percent) {
-                const clamped = Math.max(0, Math.min(100, percent));
-                const pctText = document.getElementById('scratch-percent');
-                const bar = document.getElementById('scratch-progress-bar');
-                if (pctText) pctText.textContent = `${clamped}%`;
-                if (bar) bar.style.width = `${clamped}%`;
+        if (pct >= 90) {
+          state.scratchCompleted = true;
+          setScratchProgress(100);
+          setTimeout(function () {
+            if (state.currentScreen === 1) {
+              showScreen(2);
             }
+          }, 220);
+        }
+      }
 
-            function initScratchLayer() {
-                clearTimeout(autoAdvanceTimer);
-                const wrapper = document.getElementById('scratch-wrapper');
-                const canvas = document.getElementById('scratch-canvas');
-                if (!wrapper || !canvas) return;
+      scratchCanvas.addEventListener("pointerdown", function (e) {
+        if (state.scratchCompleted) return;
+        e.preventDefault();
+        isScratching = true;
+        scratchCanvas.setPointerCapture(e.pointerId);
+        const pt = getCanvasPoint(e.clientX, e.clientY);
+        lastPt = pt;
+        eraseBetween(pt, pt);
+        evaluateScratchArea();
+      });
 
-                const rect = wrapper.getBoundingClientRect();
-                const w = Math.max(1, Math.round(rect.width));
-                const h = Math.max(1, Math.round(rect.height));
-                if (w === 0 || h === 0) return;
+      scratchCanvas.addEventListener("pointermove", function (e) {
+        if (!isScratching || state.scratchCompleted) return;
+        e.preventDefault();
+        const pt = getCanvasPoint(e.clientX, e.clientY);
+        eraseBetween(lastPt || pt, pt);
+        lastPt = pt;
 
-                const dpr = Math.min(window.devicePixelRatio || 1, 2);
-                canvas.width = w * dpr;
-                canvas.height = h * dpr;
+        const now = Date.now();
+        if (now - checkThrottle > 70) {
+          checkThrottle = now;
+          evaluateScratchArea();
+        }
+      });
 
-                const ctx = canvas.getContext('2d');
-                ctx.setTransform(1, 0, 0, 1, 0, 0);
-                ctx.scale(dpr, dpr);
-                ctx.globalCompositeOperation = 'source-over';
+      function stopScratch(e) {
+        if (!isScratching) return;
+        isScratching = false;
+        lastPt = null;
+        if (e && e.pointerId !== undefined && scratchCanvas.hasPointerCapture(e.pointerId)) {
+          try {
+            scratchCanvas.releasePointerCapture(e.pointerId);
+          } catch (_) {}
+        }
+        evaluateScratchArea();
+      }
 
-                const mistGrad = ctx.createLinearGradient(0, 0, w, h);
-                mistGrad.addColorStop(0, 'rgba(220, 252, 231, 0.95)');
-                mistGrad.addColorStop(1, 'rgba(167, 243, 196, 0.95)');
-                ctx.fillStyle = mistGrad;
-                ctx.fillRect(0, 0, w, h);
+      scratchCanvas.addEventListener("pointerup", stopScratch);
+      scratchCanvas.addEventListener("pointercancel", stopScratch);
 
-                // Маленькі крапельки конденсату
-                for (let i = 0; i < 40; i++) {
-                    const dx = ((i * 67) % Math.max(16, w - 16)) + 8;
-                    const dy = ((i * 59) % Math.max(16, h - 16)) + 8;
-                    const dr = 1.6 + (i % 3);
-                    ctx.beginPath();
-                    ctx.arc(dx, dy, dr, 0, Math.PI * 2);
-                    ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
-                    ctx.fill();
-                }
+      btnFogAgain.addEventListener("click", function () {
+        initScratchCanvas();
+      });
 
-                state.glassCleared = false;
-                canvas.style.opacity = '1';
-                canvas.style.pointerEvents = 'auto';
-                setScratchUi(0);
+      /* ЕКРАН 2: Кнопка "Ні" тікає */
+      const btnYes = document.getElementById("btn-yes");
+      const btnNo = document.getElementById("btn-no");
+      const choiceArena = document.getElementById("choice-arena");
+      const teaseNote = document.getElementById("tease-note");
+
+      const teasePhrases = [
+        "Не та кнопка 😉",
+        "Спробуй натиснути «Так» 💕",
+        "Вона занадто сором'язлива 😅",
+        "Майже влучила, але ні!"
+      ];
+
+      function moveNoButton() {
+        state.noDodges++;
+        btnNo.classList.add("dodging");
+
+        const arenaRect = choiceArena.getBoundingClientRect();
+        const btnRect = btnNo.getBoundingClientRect();
+        const pad = 10;
+        const maxX = Math.max(pad, arenaRect.width - btnRect.width - pad);
+        const maxY = Math.max(pad, arenaRect.height - btnRect.height - pad);
+
+        const nextX = pad + Math.random() * (maxX - pad);
+        const nextY = pad + Math.random() * (maxY - pad);
+
+        btnNo.style.left = nextX + "px";
+        btnNo.style.top = nextY + "px";
+
+        const scaleBoost = Math.min(1.24, 1 + state.noDodges * 0.04);
+        btnYes.style.transform = "scale(" + scaleBoost.toFixed(2) + ")";
+        teaseNote.textContent = teasePhrases[(state.noDodges - 1) % teasePhrases.length];
+      }
+
+      btnNo.addEventListener("pointerenter", moveNoButton);
+      btnNo.addEventListener("pointerdown", function (e) {
+        e.preventDefault();
+        moveNoButton();
+      });
+
+      btnYes.addEventListener("click", function () {
+        showScreen(3);
+      });
+
+      /* ЕКРАН 3 -> ЕКРАН 4 */
+      document.getElementById("btn-to-time").addEventListener("click", function () {
+        showScreen(4);
+      });
+
+      /* ЕКРАН 4: Вибір часу в неділю (18:00, 19:00, 20:00) */
+      const timeOptions = document.querySelectorAll(".time-option");
+      const btnConfirmTime = document.getElementById("btn-confirm-time");
+
+      function selectTimeSlot(timeStr) {
+        state.selectedTime = timeStr;
+        timeOptions.forEach((btn) => {
+          btn.classList.toggle("selected", btn.dataset.time === timeStr);
+        });
+        btnConfirmTime.disabled = false;
+      }
+
+      selectTimeSlot(state.selectedTime);
+
+      timeOptions.forEach((btn) => {
+        btn.addEventListener("click", function () {
+          selectTimeSlot(btn.dataset.time);
+        });
+      });
+
+      btnConfirmTime.addEventListener("click", function () {
+        if (!state.selectedTime) return;
+        showScreen(5);
+      });
+
+      /* ЕКРАН 5: Вибір заняття */
+      const activityCards = document.querySelectorAll(".activity-card");
+      const customActivityInput = document.getElementById("custom-activity-input");
+      const btnToFinal = document.getElementById("btn-to-final");
+
+      function selectPresetActivity(label) {
+        state.selectedActivity = label;
+        customActivityInput.value = "";
+        activityCards.forEach((card) => {
+          card.classList.toggle("selected", card.dataset.activity === label);
+        });
+      }
+
+      selectPresetActivity(state.selectedActivity);
+
+      activityCards.forEach((card) => {
+        card.addEventListener("click", function () {
+          selectPresetActivity(card.dataset.activity);
+        });
+      });
+
+      customActivityInput.addEventListener("input", function () {
+        const val = customActivityInput.value.trim();
+        if (val.length > 0) {
+          activityCards.forEach((card) => card.classList.remove("selected"));
+          state.selectedActivity = val;
+        } else {
+          selectPresetActivity("Піца 🍕");
+        }
+      });
+
+      btnToFinal.addEventListener("click", function () {
+        const customVal = customActivityInput.value.trim();
+        if (customVal) {
+          state.selectedActivity = customVal;
+        }
+        showScreen(6);
+      });
+
+      /* ЕКРАН 6: Таймер до найближчої неділі на обрану годину */
+      function getNextSundayTarget(timeStr) {
+        const parts = timeStr.split(":");
+        const hours = Number(parts[0] || 19);
+        const mins = Number(parts[1] || 0);
+
+        const now = new Date();
+        const target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, mins, 0, 0);
+        const dayOfWeek = now.getDay(); // 0 = Неділя
+        let daysUntilSunday = (7 - dayOfWeek) % 7;
+
+        if (daysUntilSunday === 0 && target.getTime() <= now.getTime()) {
+          daysUntilSunday = 7;
+        }
+
+        target.setDate(now.getDate() + daysUntilSunday);
+        return target;
+      }
+
+      function tickCountdown() {
+        const target = getNextSundayTarget(state.selectedTime);
+        const diffMs = Math.max(0, target.getTime() - Date.now());
+        const totalSec = Math.floor(diffMs / 1000);
+
+        const days = Math.floor(totalSec / 86400);
+        const hours = Math.floor((totalSec % 86400) / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+
+        document.getElementById("cd-days").textContent = String(days);
+        document.getElementById("cd-hours").textContent = String(hours).padStart(2, "0");
+        document.getElementById("cd-mins").textContent = String(mins).padStart(2, "0");
+        document.getElementById("cd-secs").textContent = String(secs).padStart(2, "0");
+      }
+
+      function updateSummaryAndTimer() {
+        document.getElementById("final-subtitle").textContent =
+          "Чекаю на тебе в неділю о " + state.selectedTime;
+        document.getElementById("summary-day").textContent = "📅 Коли: Неділя";
+        document.getElementById("summary-time").textContent = "🕒 Час: " + state.selectedTime;
+        document.getElementById("summary-activity").textContent = "✨ План: " + state.selectedActivity;
+        document.getElementById("copy-status").textContent = "";
+
+        tickCountdown();
+        if (state.countdownTimer) clearInterval(state.countdownTimer);
+        state.countdownTimer = setInterval(tickCountdown, 1000);
+      }
+
+      document.getElementById("btn-copy-summary").addEventListener("click", function () {
+        const text =
+          "Йду на побачення! 💕\n" +
+          "День: Неділя\n" +
+          "Час: " + state.selectedTime + "\n" +
+          "Займемося: " + state.selectedActivity;
+
+        const statusEl = document.getElementById("copy-status");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            function () {
+              statusEl.textContent = "Скопійовано! Можна відправляти в чат ✅";
+            },
+            function () {
+              statusEl.textContent = text;
             }
+          );
+        } else {
+          statusEl.textContent = text;
+        }
+      });
 
-            function eraseAtPoint(clientX, clientY) {
-                const canvas = document.getElementById('scratch-canvas');
-                if (!canvas || state.glassCleared) return;
+      /* Святкове конфетті */
+      const confettiCanvas = document.getElementById("confetti-canvas");
+      const confettiCtx = confettiCanvas.getContext("2d");
+      let particles = [];
+      let confettiAnimId = null;
 
-                const rect = canvas.getBoundingClientRect();
-                const x = clientX - rect.left;
-                const y = clientY - rect.top;
-                const radius = Math.max(24, Math.min(rect.width, rect.height) * 0.12);
+      function resizeConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", function () {
+        resizeConfetti();
+        if (state.currentScreen === 1 && !state.scratchCompleted) {
+          initScratchCanvas();
+        }
+      });
+      resizeConfetti();
 
-                const ctx = canvas.getContext('2d');
-                ctx.save();
-                ctx.globalCompositeOperation = 'destination-out';
-                const radial = ctx.createRadialGradient(x, y, radius * 0.15, x, y, radius);
-                radial.addColorStop(0, 'rgba(0, 0, 0, 1)');
-                radial.addColorStop(1, 'rgba(0, 0, 0, 0)');
-                ctx.fillStyle = radial;
-                ctx.beginPath();
-                ctx.arc(x, y, radius, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.restore();
+      function launchConfetti() {
+        const colors = ["#ffffff", "#ff6b9d", "#ffd166", "#80ed99", "#ff8fab"];
+        particles = [];
+        for (let i = 0; i < 85; i++) {
+          particles.push({
+            x: Math.random() * confettiCanvas.width,
+            y: -20 - Math.random() * confettiCanvas.height * 0.6,
+            w: 6 + Math.random() * 6,
+            h: 4 + Math.random() * 5,
+            vy: 2 + Math.random() * 3.5,
+            vx: -1.5 + Math.random() * 3,
+            rot: Math.random() * Math.PI * 2,
+            vRot: -0.1 + Math.random() * 0.2,
+            color: colors[i % colors.length]
+          });
+        }
 
-                moveCount++;
-                if (moveCount % 3 === 0) {
-                    measureClearedArea();
-                }
+        if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+
+        let frames = 0;
+        function renderConfetti() {
+          frames++;
+          confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+          let alive = 0;
+
+          particles.forEach((p) => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vRot;
+            if (p.y < confettiCanvas.height + 20) {
+              alive++;
+              confettiCtx.save();
+              confettiCtx.translate(p.x, p.y);
+              confettiCtx.rotate(p.rot);
+              confettiCtx.fillStyle = p.color;
+              confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+              confettiCtx.restore();
             }
+          });
 
-            function measureClearedArea() {
-                const canvas = document.getElementById('scratch-canvas');
-                if (!canvas || state.glassCleared) return;
-                const ctx = canvas.getContext('2d');
-                const { width: w, height: h } = canvas;
-                if (w === 0 || h === 0) return;
+          if (alive > 0 && frames < 260) {
+            confettiAnimId = requestAnimationFrame(renderConfetti);
+          } else {
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+          }
+        }
 
-                try {
-                    const data = ctx.getImageData(0, 0, w, h).data;
-                    let transparentCount = 0;
-                    let sampledCount = 0;
-                    const step = 16;
-                    for (let i = 3; i < data.length; i += 4 * step) {
-                        sampledCount++;
-                        if (data[i] < 110) transparentCount++;
-                    }
-                    const pct = Math.min(100, Math.round((transparentCount / Math.max(1, sampledCount)) * 100));
-                    setScratchUi(pct);
+        renderConfetti();
+      }
 
-                    if (pct >= 45 && !state.glassCleared) {
-                        state.glassCleared = true;
-                        canvas.style.transition = 'opacity 0.4s ease';
-                        canvas.style.opacity = '0';
-                        canvas.style.pointerEvents = 'none';
-                        autoAdvanceTimer = setTimeout(() => {
-                            if (state.currentStep === 1) goToStep(2);
-                        }, 650);
-                    }
-                } catch (err) {}
-            }
-
-            const scratchCanvasEl = document.getElementById('scratch-canvas');
-            if (scratchCanvasEl) {
-                scratchCanvasEl.addEventListener('pointerdown', (e) => {
-                    e.preventDefault();
-                    isScratching = true;
-                    eraseAtPoint(e.clientX, e.clientY);
-                }, { passive: false });
-
-                window.addEventListener('pointermove', (e) => {
-                    if (!isScratching) return;
-                    e.preventDefault();
-                    eraseAtPoint(e.clientX, e.clientY);
-                }, { passive: false });
-
-                window.addEventListener('pointerup', () => {
-                    if (isScratching) {
-                        isScratching = false;
-                        measureClearedArea();
-                    }
-                });
-
-                scratchCanvasEl.addEventListener('touchmove', (e) => {
-                    if (!isScratching) return;
-                    e.preventDefault();
-                }, { passive: false });
-            }
-
-            document.getElementById('btn-open-invite')?.addEventListener('click', () => {
-                clearTimeout(autoAdvanceTimer);
-                goToStep(2);
-            });
-
-            document.getElementById('btn-refog')?.addEventListener('click', () => {
-                initScratchLayer();
-            });
-
-            // === КРОК 2: Кнопка «Ні», яка тікає ===
-            const btnNo = document.getElementById('btn-no');
-            const btnYes = document.getElementById('btn-yes');
-            const choiceArena = document.getElementById('choice-arena');
-
-            function evadeNoButton(e) {
-                if (e) e.preventDefault();
-                if (!btnNo || !choiceArena) return;
-
-                state.noDodges++;
-                const arenaRect = choiceArena.getBoundingClientRect();
-                const btnRect = btnNo.getBoundingClientRect();
-
-                const maxShiftX = Math.max(24, (arenaRect.width - btnRect.width) / 2 - 8);
-                const maxShiftY = Math.max(18, (arenaRect.height - btnRect.height) / 2 - 6);
-
-                const shiftX = (Math.random() * 2 - 1) * maxShiftX;
-                const shiftY = (Math.random() * 2 - 1) * maxShiftY;
-
-                btnNo.style.transform = `translate(${shiftX.toFixed(1)}px, ${shiftY.toFixed(1)}px)`;
-
-                const msgEl = document.getElementById('evade-message');
-                if (msgEl) {
-                    msgEl.textContent = dodgeCaptions[state.noDodges % dodgeCaptions.length];
-                }
-
-                if (btnYes) {
-                    const scaleVal = Math.min(1.18, 1 + state.noDodges * 0.035);
-                    btnYes.style.transform = `scale(${scaleVal.toFixed(3)})`;
-                }
-            }
-
-            btnNo?.addEventListener('pointerenter', evadeNoButton);
-            btnNo?.addEventListener('touchstart', evadeNoButton, { passive: false });
-            btnNo?.addEventListener('click', (e) => evadeNoButton(e));
-            btnYes?.addEventListener('click', () => goToStep(3));
-
-            // === КРОК 3 -> КРОК 4 ===
-            document.getElementById('btn-to-time')?.addEventListener('click', () => goToStep(4));
-
-            // === КРОК 4: Вибір недільного часу ===
-            const customTimePanel = document.getElementById('custom-time-panel');
-
-            document.querySelectorAll('.sunday-option').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    document.querySelectorAll('.sunday-option').forEach((item) => {
-                        item.classList.remove('selected');
-                        const dot = item.querySelector('.radio-dot');
-                        if (dot) dot.classList.add('opacity-0');
-                    });
-
-                    btn.classList.add('selected');
-                    const dot = btn.querySelector('.radio-dot');
-                    if (dot) dot.classList.remove('opacity-0');
-
-                    state.customTimeActive = false;
-                    if (customTimePanel) customTimePanel.classList.add('hidden');
-
-                    state.whenText = btn.dataset.dateOnly || 'Неділя, 29 листопада 2026 р.';
-                    state.atText = btn.dataset.timeOnly || '18:00';
-                    state.targetDate = new Date(btn.dataset.iso || '2026-11-29T18:00:00');
-                });
-            });
-
-            document.getElementById('btn-custom-time-toggle')?.addEventListener('click', () => {
-                state.customTimeActive = !state.customTimeActive;
-                if (customTimePanel) {
-                    customTimePanel.classList.toggle('hidden', !state.customTimeActive);
-                }
-                if (state.customTimeActive) {
-                    document.querySelectorAll('.sunday-option').forEach((item) => {
-                        item.classList.remove('selected');
-                        const dot = item.querySelector('.radio-dot');
-                        if (dot) dot.classList.add('opacity-0');
-                    });
-                }
-            });
-
-            document.getElementById('btn-confirm-time')?.addEventListener('click', () => {
-                if (state.customTimeActive) {
-                    const customDateVal = document.getElementById('custom-date')?.value || '2026-11-29';
-                    const customTimeVal = document.getElementById('custom-time')?.value || '18:30';
-                    const dt = new Date(`${customDateVal}T${customTimeVal}:00`);
-                    if (!Number.isNaN(dt.getTime())) {
-                        state.targetDate = dt;
-                        state.whenText = customDateVal;
-                        state.atText = customTimeVal;
-                    }
-                }
-                goToStep(5);
-            });
-
-            // === КРОК 5: Вибір заняття ===
-            const customActivityEl = document.getElementById('custom-activity-input');
-
-            document.querySelectorAll('.activity-option').forEach((card) => {
-                card.addEventListener('click', () => {
-                    document.querySelectorAll('.activity-option').forEach((c) => c.classList.remove('selected'));
-                    card.classList.add('selected');
-                    state.activity = card.dataset.activity || 'Піца';
-                    if (customActivityEl) customActivityEl.value = '';
-                });
-            });
-
-            customActivityEl?.addEventListener('input', () => {
-                const val = customActivityEl.value.trim();
-                if (val.length > 0) {
-                    document.querySelectorAll('.activity-option').forEach((c) => c.classList.remove('selected'));
-                    state.activity = val;
-                } else {
-                    const firstCard = document.querySelector('.activity-option');
-                    if (firstCard) firstCard.classList.add('selected');
-                    state.activity = 'Піца';
-                }
-            });
-
-            document.getElementById('btn-to-summary')?.addEventListener('click', () => {
-                const typed = customActivityEl ? customActivityEl.value.trim() : '';
-                if (typed) state.activity = typed;
-                goToStep(6);
-            });
-
-            // === КРОК 6: Підсумок та живий таймер зворотного відліку ===
-            function updateSummaryView() {
-                const headline = document.getElementById('summary-headline');
-                const whenEl = document.getElementById('summary-when');
-                const atEl = document.getElementById('summary-at');
-                const whatEl = document.getElementById('summary-what');
-
-                if (headline) {
-                    headline.textContent = `Чекаю на тебе о ${state.atText}. Нас чекає: ${state.activity}`;
-                }
-                if (whenEl) whenEl.textContent = state.whenText;
-                if (atEl) atEl.textContent = state.atText;
-                if (whatEl) whatEl.textContent = state.activity;
-                refreshCountdown();
-            }
-
-            function refreshCountdown() {
-                const now = new Date();
-                let rem = Math.max(0, state.targetDate.getTime() - now.getTime());
-
-                const days = Math.floor(rem / (1000 * 60 * 60 * 24));
-                rem %= 1000 * 60 * 60 * 24;
-                const hours = Math.floor(rem / (1000 * 60 * 60));
-                rem %= 1000 * 60 * 60;
-                const minutes = Math.floor(rem / (1000 * 60));
-                const seconds = Math.floor((rem % (1000 * 60)) / 1000);
-
-                const pad2 = (n) => String(n).padStart(2, '0');
-                const dEl = document.getElementById('cd-days');
-                const hEl = document.getElementById('cd-hours');
-                const mEl = document.getElementById('cd-minutes');
-                const sEl = document.getElementById('cd-seconds');
-
-                if (dEl) dEl.textContent = pad2(days);
-                if (hEl) hEl.textContent = pad2(hours);
-                if (mEl) mEl.textContent = pad2(minutes);
-                if (sEl) sEl.textContent = pad2(seconds);
-            }
-
-            setInterval(refreshCountdown, 1000);
-
-            document.getElementById('btn-copy-summary')?.addEventListener('click', () => {
-                const summaryText = `Так, я йду на побачення! 💛\nКоли: ${state.whenText}\nО котрій: ${state.atText}\nЩо: ${state.activity}`;
-                const statusEl = document.getElementById('copy-status');
-                let copied = false;
-
-                try {
-                    const helperArea = document.createElement('textarea');
-                    helperArea.value = summaryText;
-                    helperArea.setAttribute('readonly', '');
-                    helperArea.style.position = 'fixed';
-                    helperArea.style.left = '-9999px';
-                    document.body.appendChild(helperArea);
-                    helperArea.select();
-                    copied = document.execCommand('copy');
-                    document.body.removeChild(helperArea);
-                } catch (err) {
-                    copied = false;
-                }
-
-                if (statusEl) {
-                    statusEl.textContent = copied
-                        ? 'Відповідь скопійовано в буфер обміну ✨'
-                        : 'Готово! Відповідь сформовано 💛';
-                }
-            });
-
-            document.getElementById('btn-back')?.addEventListener('click', () => {
-                if (state.currentStep > 1) goToStep(state.currentStep - 1);
-            });
-
-            document.getElementById('btn-restart')?.addEventListener('click', () => {
-                state.noDodges = 0;
-                if (btnNo) btnNo.style.transform = '';
-                if (btnYes) btnYes.style.transform = '';
-                const msgEl = document.getElementById('evade-message');
-                if (msgEl) msgEl.textContent = dodgeCaptions[0];
-                const statusEl = document.getElementById('copy-status');
-                if (statusEl) statusEl.textContent = '';
-                goToStep(1);
-            });
-
-            // === Конфетті на фінальному екрані ===
-            const confettiEl = document.getElementById('confetti-canvas');
-            let confettiParticles = [];
-            let confettiAnimId = null;
-
-            function fitConfettiCanvas() {
-                const sec6 = document.getElementById('screen-6');
-                if (!confettiEl || !sec6) return;
-                const rect = sec6.getBoundingClientRect();
-                const dpr = Math.min(window.devicePixelRatio || 1, 2);
-                confettiEl.width = Math.max(1, Math.round(rect.width)) * dpr;
-                confettiEl.height = Math.max(1, Math.round(rect.height)) * dpr;
-                const ctx = confettiEl.getContext('2d');
-                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            }
-
-            function runConfetti() {
-                fitConfettiCanvas();
-                const sec6 = document.getElementById('screen-6');
-                if (!confettiEl || !sec6) return;
-                const w = sec6.clientWidth || 360;
-                const h = sec6.clientHeight || 480;
-                const colors = ['#ffffff', '#ffe66d', '#ff758f', '#72efdd', '#ffd166'];
-
-                confettiParticles = Array.from({ length: 65 }, () => ({
-                    x: Math.random() * w,
-                    y: -15 - Math.random() * 120,
-                    w: 6 + Math.random() * 5,
-                    h: 4 + Math.random() * 4,
-                    vx: (Math.random() - 0.5) * 2.2,
-                    vy: 1.8 + Math.random() * 3,
-                    rot: Math.random() * Math.PI * 2,
-                    vRot: (Math.random() - 0.5) * 0.14,
-                    color: colors[Math.floor(Math.random() * colors.length)]
-                }));
-
-                if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
-
-                function renderConfettiFrame() {
-                    const ctx = confettiEl.getContext('2d');
-                    ctx.clearRect(0, 0, w, h);
-
-                    let activeCount = 0;
-                    confettiParticles.forEach((p) => {
-                        p.x += p.vx;
-                        p.y += p.vy;
-                        p.rot += p.vRot;
-                        if (p.y < h + 20) {
-                            activeCount++;
-                            ctx.save();
-                            ctx.translate(p.x, p.y);
-                            ctx.rotate(p.rot);
-                            ctx.fillStyle = p.color;
-                            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-                            ctx.restore();
-                        }
-                    });
-
-                    if (activeCount > 0) {
-                        confettiAnimId = requestAnimationFrame(renderConfettiFrame);
-                    }
-                }
-
-                renderConfettiFrame();
-            }
-
-            let resizeDebounce;
-            window.addEventListener('resize', () => {
-                clearTimeout(resizeDebounce);
-                resizeDebounce = setTimeout(() => {
-                    if (state.currentStep === 1 && !state.glassCleared) {
-                        initScratchLayer();
-                    }
-                    if (state.currentStep === 6) {
-                        fitConfettiCanvas();
-                    }
-                }, 140);
-            });
-
-            window.addEventListener('DOMContentLoaded', () => {
-                initScratchLayer();
-            });
-        })();
-    </script>
+      // Первинна ініціалізація полотна стирання
+      initScratchCanvas();
+    })();
+  </script>
 </body>
 </html>
