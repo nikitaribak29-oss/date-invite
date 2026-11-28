@@ -155,16 +155,16 @@
       color: var(--text-muted);
     }
 
-    /* Екран 1: Запотіле скло для стирання */
+    /* Екран 1: Темніший шар для стирання */
     .scratch-box {
       position: relative;
       width: 100%;
       height: 290px;
       border-radius: 22px;
       overflow: hidden;
-      background: #d8f8e3;
+      background: #c8f3d8;
       border: 2px solid rgba(255, 255, 255, 0.65);
-      box-shadow: inset 0 2px 12px rgba(24, 118, 58, 0.14);
+      box-shadow: inset 0 2px 14px rgba(10, 46, 24, 0.28);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -180,7 +180,7 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      color: #1f6e3d;
+      color: #16522e;
       pointer-events: none;
     }
 
@@ -192,13 +192,13 @@
     .scratch-underlay-title {
       font-size: 18px;
       font-weight: 800;
-      color: #195d33;
+      color: #134627;
     }
 
     .scratch-underlay-text {
       font-size: 14px;
       font-weight: 600;
-      color: #267a46;
+      color: #1d6238;
       max-width: 240px;
     }
 
@@ -765,17 +765,17 @@
       <button type="button" class="back-btn" id="btn-back" hidden>← Назад</button>
     </div>
 
-    <!-- ЕКРАН 1: Запотіле скло -->
+    <!-- ЕКРАН 1: Темніший шар для стирання -->
     <section class="screen active" id="screen-1">
       <h1 class="screen-title">Що це? 🤭</h1>
-      <p class="screen-subtitle">За цим склом — дещо особливе</p>
-      <p class="screen-hint">Зітри димку пальцем або курсором (потрібно ~90%)</p>
+      <p class="screen-subtitle">За цим темним шаром — дещо особливе</p>
+      <p class="screen-hint">Зітри покриття пальцем або курсором (потрібно ~80%)</p>
 
       <div class="scratch-box" id="scratch-box">
         <div class="scratch-underlay">
           <div class="scratch-envelope">💌</div>
           <div class="scratch-underlay-title">Майже готово!</div>
-          <div class="scratch-underlay-text">Дотирай скло далі, щоб відкрити запрошення</div>
+          <div class="scratch-underlay-text">Дотирай далі, щоб відкрити запрошення</div>
         </div>
         <canvas id="scratch-canvas"></canvas>
       </div>
@@ -783,7 +783,7 @@
       <div class="progress-row">
         <div class="progress-meta">
           <span id="scratch-percent-label">Стерто: 0%</span>
-          <span>До відкриття: 90%</span>
+          <span>До відкриття: 80%</span>
         </div>
         <div class="progress-track">
           <div class="progress-fill" id="scratch-progress-fill"></div>
@@ -791,7 +791,7 @@
       </div>
 
       <div class="secondary-action-row">
-        <button type="button" class="ghost-btn" id="btn-fog-again">Запотіти знову</button>
+        <button type="button" class="ghost-btn" id="btn-fog-again">Закрити знову</button>
       </div>
     </section>
 
@@ -1119,7 +1119,7 @@
         }
       });
 
-      /* ЕКРАН 1: Запотіле скло (відкриття після ~90% стертої площі) */
+      /* ЕКРАН 1: Темніше покриття для стирання (відкриття після ~80% стертої площі) */
       const scratchBox = document.getElementById("scratch-box");
       const scratchCanvas = document.getElementById("scratch-canvas");
       const scratchCtx = scratchCanvas.getContext("2d", { willReadFrequently: true });
@@ -1144,28 +1144,29 @@
 
         scratchCtx.globalCompositeOperation = "source-over";
         const grad = scratchCtx.createLinearGradient(0, 0, w, h);
-        grad.addColorStop(0, "rgba(235, 252, 241, 0.97)");
-        grad.addColorStop(1, "rgba(205, 245, 220, 0.97)");
+        grad.addColorStop(0, "rgba(28, 86, 52, 0.96)");
+        grad.addColorStop(1, "rgba(17, 58, 35, 0.97)");
         scratchCtx.fillStyle = grad;
         scratchCtx.fillRect(0, 0, w, h);
 
-        // Дрібні крапельки конденсату
-        for (let i = 0; i < 65; i++) {
-          const dx = (i * 47) % w;
-          const dy = (i * 83) % h;
-          const dr = 1.5 + (i % 3);
+        // Світліші крапельки та штрихи текстури на темному шарі
+        for (let i = 0; i < 70; i++) {
+          const dx = (i * 53) % w;
+          const dy = (i * 89) % h;
+          const dr = 1.4 + (i % 3);
           scratchCtx.beginPath();
           scratchCtx.arc(dx, dy, dr, 0, Math.PI * 2);
-          scratchCtx.fillStyle = "rgba(255, 255, 255, 0.55)";
+          scratchCtx.fillStyle = "rgba(180, 245, 206, 0.28)";
           scratchCtx.fill();
         }
 
-        scratchCtx.fillStyle = "#2b7a49";
-        scratchCtx.font = "700 15px -apple-system, BlinkMacSystemFont, sans-serif";
+        scratchCtx.fillStyle = "#ffffff";
+        scratchCtx.font = "700 15.5px -apple-system, BlinkMacSystemFont, sans-serif";
         scratchCtx.textAlign = "center";
-        scratchCtx.fillText("Проведи пальцем по склу", w / 2, h / 2 - 4);
-        scratchCtx.font = "600 12.5px -apple-system, BlinkMacSystemFont, sans-serif";
-        scratchCtx.fillText("Потрібно стерти ~90%", w / 2, h / 2 + 18);
+        scratchCtx.fillText("Проведи пальцем, щоб стерти", w / 2, h / 2 - 5);
+        scratchCtx.font = "600 13px -apple-system, BlinkMacSystemFont, sans-serif";
+        scratchCtx.fillStyle = "rgba(255, 255, 255, 0.85)";
+        scratchCtx.fillText("Потрібно стерти ~80%", w / 2, h / 2 + 18);
 
         state.scratchCompleted = false;
         setScratchProgress(0);
@@ -1211,7 +1212,7 @@
         const imgData = scratchCtx.getImageData(0, 0, w, h).data;
         let cleared = 0;
         let total = 0;
-        const step = 16; // швидка перевірка кожного 4-го пікселя по осях
+        const step = 16;
 
         for (let y = 0; y < h; y += step) {
           for (let x = 0; x < w; x += step) {
@@ -1226,7 +1227,7 @@
         const pct = total ? (cleared / total) * 100 : 0;
         setScratchProgress(pct);
 
-        if (pct >= 90) {
+        if (pct >= 80) {
           state.scratchCompleted = true;
           setScratchProgress(100);
           setTimeout(function () {
@@ -1402,7 +1403,7 @@
 
         const now = new Date();
         const target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, mins, 0, 0);
-        const dayOfWeek = now.getDay(); // 0 = Неділя
+        const dayOfWeek = now.getDay();
         let daysUntilSunday = (7 - dayOfWeek) % 7;
 
         if (daysUntilSunday === 0 && target.getTime() <= now.getTime()) {
@@ -1532,7 +1533,6 @@
         renderConfetti();
       }
 
-      // Первинна ініціалізація полотна стирання
       initScratchCanvas();
     })();
   </script>
